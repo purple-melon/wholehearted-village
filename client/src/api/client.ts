@@ -1,5 +1,16 @@
 const AUTH_TOKEN_STORAGE_KEY = "whv_session_token";
 
+/**
+ * Where the API lives. Locally this is left empty so requests go to
+ * `/api/...` on the same origin, which Vite's dev proxy (see
+ * vite.config.ts) forwards to the local server. In production — e.g. the
+ * client deployed on Vercel with the server hosted elsewhere (Railway,
+ * Render, Fly...) — there's no such proxy, so set VITE_API_BASE_URL to
+ * the server's public URL (no trailing slash), such as
+ * "https://wholehearted-village-api.up.railway.app".
+ */
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+
 /** An error response from the API, carrying the HTTP status so callers can branch on it if needed. */
 export class ApiError extends Error {
   readonly status: number;
@@ -36,7 +47,7 @@ export async function apiFetch<TResponse>(path: string, options: RequestInit = {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`/api${path}`, { ...options, headers });
+  const response = await fetch(`${API_BASE_URL}/api${path}`, { ...options, headers });
 
   if (response.status === 204) {
     return undefined as TResponse;

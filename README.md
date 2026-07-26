@@ -72,6 +72,37 @@ tap **Connect**, then **Send Hours** (2). Ann's balance goes 3 → 1, Leo's
 goes 3 → 5, and the transaction shows up in both members' "My Village"
 history.
 
+## Deploying
+
+The client (`client/`) and server (`server/`) deploy separately — the
+server is a persistent Express process with a SQLite file, which doesn't
+fit a serverless platform like Vercel; the client is a static Vite build
+that does.
+
+**Client → Vercel:**
+1. In Vercel, "Import Git Repository" and select this repo.
+2. Set the project's **Root Directory** to `client`.
+3. Framework preset should auto-detect as Vite (build command
+   `npm run build`, output directory `dist`). `client/vercel.json` adds the
+   SPA rewrite so deep links (e.g. `/directory`, `/member/:id`) don't 404
+   on refresh.
+4. Add an environment variable **`VITE_API_BASE_URL`** set to wherever you
+   deploy the server (step below) — e.g.
+   `https://wholehearted-village-api.up.railway.app`. See the comment in
+   `client/src/api/client.ts` for why this is needed.
+
+**Server → Railway / Render / Fly (any host that runs a long-lived Node process):**
+1. Point it at this repo with **Root Directory** `server`, build command
+   `npm run build`, start command `npm start`.
+2. Set the env vars from `server/.env.example` — at minimum `JWT_SECRET`
+   (a real random value in production); add the three `THIRDWEB_*` /
+   `HOURS_*` vars too if you want the on-chain mirror live in production.
+3. Make sure whatever you deploy to has a writable persistent disk for
+   `server/data/wholehearted.sqlite` — some serverless-ish hosts reset the
+   filesystem between deploys, which would wipe the database.
+4. Run `npm run seed` once against the deployed server (or trigger it as a
+   one-off command in the host's dashboard) to populate demo members.
+
 ## Going on-chain (PRD section 7)
 
 `server/src/services/blockchain.service.ts` mirrors Hours onto a real

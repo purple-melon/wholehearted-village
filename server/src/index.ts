@@ -1,0 +1,34 @@
+// Must be the first import: it populates process.env from .env before any
+// other module (e.g. blockchain.service.ts) reads env vars at load time.
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import { runMigrations } from "./db/client.js";
+import { requireAuth } from "./middleware/auth.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+import { authRouter } from "./routes/auth.routes.js";
+import { profilesRouter } from "./routes/profiles.routes.js";
+import { connectionsRouter } from "./routes/connections.routes.js";
+import { transactionsRouter } from "./routes/transactions.routes.js";
+
+runMigrations();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
+
+// Signup/login don't require a session yet — everything after this does.
+app.use("/api/auth", authRouter);
+app.use("/api/profiles", requireAuth, profilesRouter);
+app.use("/api/connections", requireAuth, connectionsRouter);
+app.use("/api/transactions", requireAuth, transactionsRouter);
+
+// Must be registered last so it catches errors thrown by the routes above.
+app.use(errorHandler);
+
+const PORT = Number(process.env.PORT ?? 4000);
+app.listen(PORT, () => {
+  console.log(`WholeHearted Village API listening on http://localhost:${PORT}`);
+});

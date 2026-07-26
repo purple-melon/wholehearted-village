@@ -1,0 +1,107 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import { listDirectory } from "../api/profiles";
+import { listTransactions } from "../api/transactions";
+import { ApiError } from "../api/client";
+import { LensTag } from "../components/ui/LensTag";
+import { Button } from "../components/ui/Button";
+import { ManageOffersList } from "../components/profile/ManageOffersList";
+import { TransactionHistory } from "../components/profile/TransactionHistory";
+import { EditProfileModal } from "../components/modals/EditProfileModal";
+import { COMMUNITY_POT_PROFILE_ID } from "../types/domain";
+import type { Transaction } from "../types/domain";
+
+/** "My Village": the member's own wallet (PRD 5.6) — balance, history, and their lenses/offers at a glance. */
+export function MyVillagePage(): JSX.Element {
+  const { profile, refreshProfile } = useAuth();
+  const [transactions, setTransactions] = useState<Transaction[] | null>(null);
+  const [nameById, setNameById] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    listTransactions()
+      .then(setTransactions)
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Couldn't load your history"));
+
+    // Transactions only store profile ids; the Directory listing gives us
+    // every member's name in one request so history rows can show names.
+    listDirectory({}).then((members) => {
+      const map: Record<string, string> = { [COMMUNITY_POT_PROFILE_ID]: "the Community Pot" };
+      for (const member of members) {
+        map[member.id] = member.name;
+      }
+      setNameById(map);
+    });
+  }, []);
+
+  if (!profile) return <p className="text-sm text-ink-muted">Loading…</p>;
+
+  const offers = profile.offers.filter((offer) => offer.kind === "offer");
+  const seeks = profile.offers.filter((offer) => offer.kind === "seek");
+
+  return (
+    <div className="max-w-2xl space-y-8">
+      <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+        <p className="font-heading text-5xl text-hours">{profile.hours_balance}</p>
+        <p className="text-sm text-ink-muted">Hours</p>
+      </div>
+
+      <div>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-heading text-xl text-ink">Your lenses &amp; offers</h2>
+          <Button variant="secondary" onClick={() => setIsEditing(true)}>
+            Edit profile
+          </Button>
+        </div>
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          <LensTag lens={profile.primary_lens} />
+          {profile.thread_lenses.map((lens) => (
+            <LensTag key={lens} lens={lens} size="small" />
+          ))}
+        </div>
+        <div className="mb-4 rounded-xl border border-border bg-surface p-4">
+          <p
+            className={`whitespace-pre-wrap text-sm ${profile.bio ? "text-ink" : "italic text-ink-muted"}`}
+          >
+            {profile.bio || "Add a bio to tell the Village what moves you."}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <ManageOffersList
+            title="Offers"
+            kind="offer"
+            offers={offers}
+            placeholder="e.g. Breathwork sessions"
+            onChange={refreshProfile}
+          />
+          <ManageOffersList
+            title="Seeking"
+            kind="seek"
+            offers={seeks}
+            placeholder="e.g. Help building a website"
+            onChange={refreshProfile}
+          />
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-heading text-xl text-ink">Transaction history</h2>
+        {error && <p className="text-sm text-red-700">{error}</p>}
+        {transactions && (
+          <TransactionHistory transactions={transactions} myProfileId={profile.id} nameById={nameById} />
+        )}
+      </div>
+
+      {isEditing && (
+        <EditProfileModal
+          profile={profile}
+          onClose={() => {
+            setIsEditing(false);
+            void refreshProfile();
+          }}
+        />
+      )}
+    </div>
+  );
+}

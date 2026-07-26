@@ -1,0 +1,114 @@
+import { Router } from "express";
+import { z } from "zod";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import type { ALL_LENSES } from "../types/domain.js";
+import {
+  createProfile,
+  getProfileById,
+  listProfiles,
+  updateProfile,
+} from "../services/profile.service.js";
+import { addOffer, deleteOffer, listOffersForProfile } from "../services/offer.service.js";
+import { getReputationStats } from "../services/transaction.service.js";
+
+export const profilesRouter = Router();
+
+const lensSchema = z.enum(["People", "Planet", "Prosperity", "Purpose"]);
+
+const createProfileSchema = z.object({
+  name: z.string().min(1),
+  avatar_url: z.string().url().nullable().optional().default(null),
+  bio: z.string().default(""),
+  primary_lens: lensSchema,
+  thread_lenses: z.array(lensSchema).max(2).default([]),
+  location: z.string().nullable().optional().default(null),
+  reach: z.enum(["local", "global"]).default("local"),
+});
+
+const updateProfileSchema = createProfileSchema.partial().extend({
+  membership_contribution: z.enum(["money", "service_hours"]).nullable().optional(),
+});
+
+const addOfferSchema = z.object({
+  text: z.string().min(1),
+  kind: z.enum(["offer", "seek"]),
+});
+
+/**
+ * Finishes onboarding by creating the profile for the currently
+ * authenticated account (PRD 5.1, step 6). Grants the 3-Hour welcome
+ * balance via the column default in schema.sql.
+ */
+profilesRouter.post(
+  "/",
+  asyncHandler(async (req, res) => {
+    const input = createProfileSchema.parse(req.body);
+    const profile = await createProfile({ id: req.currentUserId!, ...input });
+    res.status(201).json(profile);
+  }),
+);
+
+/** The Directory feed (PRD 5.2), filterable by lens / offering-seeking / reach / search. */
+profilesRouter.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const members = listProfiles({
+      lens: req.query.lens as (typeof ALL_LENSES)[number] | undefined,
+      kind: req.query.kind as "offer" | "seek" | undefined,
+      reach: req.query.reach as "local" | "global" | undefined,
+      search: req.query.search as string | undefined,
+    });
+    res.json(members);
+  }),
+);
+
+profilesRouter.get(
+  "/me",
+  asyncHandler(async (req, res) => {
+    const profile = getProfileById(req.currentUserId!);
+    res.json({
+      ...profile,
+      offers: listOffersForProfile(profile.id),
+      stats: getReputationStats(profile.id),
+    });
+  }),
+);
+
+profilesRouter.patch(
+  "/me",
+  asyncHandler(async (req, res) => {
+    const patch = updateProfileSchema.parse(req.body);
+    const profile = updateProfile(req.currentUserId!, patch);
+    res.json(profile);
+  }),
+);
+
+profilesRouter.post(
+  "/me/offers",
+  asyncHandler(async (req, res) => {
+    const { text, kind } = addOfferSchema.parse(req.body);
+    const offer = addOffer(req.currentUserId!, text, kind);
+    res.status(201).json(offer);
+  }),
+);
+
+profilesRouter.delete(
+  "/me/offers/:offerId",
+  asyncHandler(async (req, res) => {
+    deleteOffer(req.params.offerId!, req.currentUserId!);
+    res.status(204).send();
+  }),
+);
+
+/** A single member's public profile (PRD 5.3): profile + offers/seeks + reputation. */
+profilesRouter.get(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const profile = getProfileById(req.params.id!);
+    res.json({
+      ...profile,
+      offers: listOffersForProfile(profile.id),
+      stats: getReputationStats(profile.id),
+    });
+  }),
+);

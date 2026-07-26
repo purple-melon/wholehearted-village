@@ -1,0 +1,78 @@
+-- WholeHearted Village — SQLite schema.
+--
+-- This is a local stand-in for the Supabase/Postgres schema described in
+-- PRD section 4. Table and column names match the PRD exactly. All
+-- `CREATE TABLE` statements are idempotent so this file can be re-run
+-- safely every time the server starts.
+
+-- Minimal auth store. Real Supabase auth is a whole separate service;
+-- here it's just enough to sign up / log in with email + password.
+CREATE TABLE IF NOT EXISTS auth_users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS profiles (
+  id TEXT PRIMARY KEY REFERENCES auth_users(id),
+  name TEXT NOT NULL,
+  avatar_url TEXT,
+  bio TEXT NOT NULL DEFAULT '',
+  primary_lens TEXT NOT NULL CHECK (primary_lens IN ('People', 'Planet', 'Prosperity', 'Purpose')),
+  -- JSON-encoded array of up to 2 secondary lenses, e.g. '["Planet","Purpose"]'.
+  thread_lenses TEXT NOT NULL DEFAULT '[]',
+  location TEXT,
+  reach TEXT NOT NULL DEFAULT 'local' CHECK (reach IN ('local', 'global')),
+  -- Every new member starts with the 3-Hour welcome grant (PRD section 5.1, step 6).
+  hours_balance INTEGER NOT NULL DEFAULT 3,
+  membership_contribution TEXT CHECK (membership_contribution IN ('money', 'service_hours')),
+  -- [PHASE 2] The member's own on-chain wallet (PRD section 7). Public — safe to
+  -- return from the API. Populated only when the blockchain integration is enabled.
+  wallet_address TEXT,
+  -- [PHASE 2] The wallet's private key, so the server can sign transfers on this
+  -- member's behalf ("invisible wallet"). SERVER-SIDE ONLY — must never be
+  -- selected into an API response. See blockchain.service.ts.
+  wallet_private_key TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS offers (
+  id TEXT PRIMARY KEY,
+  profile_id TEXT NOT NULL REFERENCES profiles(id),
+  text TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('offer', 'seek')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS connections (
+  id TEXT PRIMARY KEY,
+  from_profile TEXT NOT NULL REFERENCES profiles(id),
+  to_profile TEXT NOT NULL REFERENCES profiles(id),
+  note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- The Hours ledger. Balances on `profiles.hours_balance` are derived by
+-- applying each row here; see transaction.service.ts for how a transfer
+-- updates both sides atomically.
+CREATE TABLE IF NOT EXISTS transactions (
+  id TEXT PRIMARY KEY,
+  from_profile TEXT NOT NULL REFERENCES profiles(id),
+  to_profile TEXT NOT NULL REFERENCES profiles(id),
+  hours INTEGER NOT NULL CHECK (hours > 0),
+  note TEXT,
+  -- [PHASE 2] The on-chain transaction hash, if this transfer was mirrored on
+  -- Monad (see blockchain.service.ts). Null when the blockchain integration
+  -- is disabled or the on-chain mirror failed — the DB row is still the
+  -- source of truth for the balance either way.
+  tx_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_offers_profile ON offers(profile_id);
+CREATE INDEX IF NOT EXISTS idx_connections_from_profile ON connections(from_profile);
+CREATE INDEX IF NOT EXISTS idx_connections_to_profile ON connections(to_profile);
+CREATE INDEX IF NOT EXISTS idx_transactions_from_profile ON transactions(from_profile);
+CREATE INDEX IF NOT EXISTS idx_transactions_to_profile ON transactions(to_profile);

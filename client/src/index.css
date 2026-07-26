@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from the PRD (section 3: "Design direction"). These
+ * become Tailwind utilities automatically — e.g. --color-canvas gives
+ * you bg-canvas / text-canvas / border-canvas, --font-heading gives you
+ * font-heading. Keep this file as the single place that encodes the
+ * PRD's exact color/type spec.
+ */
+@theme {
+  --color-canvas: #fffdf9;
+  --color-surface: #f7f4ee;
+  --color-ink: #2a2721;
+  --color-ink-muted: #726c60;
+  --color-border: #e3ddd0;
+
+  --color-hours: #b56a3d;
+  --color-accent-sage: #3a6b62;
+
+  --color-lens-people: #b56a3d;
+  --color-lens-planet: #3a6b62;
+  --color-lens-prosperity: #c08a2d;
+  --color-lens-purpose: #6a5a8c;
+
+  --font-heading: "Fraunces", serif;
+  --font-body: "Inter", sans-serif;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}

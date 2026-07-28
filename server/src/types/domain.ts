@@ -129,6 +129,33 @@ export interface CommentWithAuthor extends Comment {
   author_avatar_url: string | null;
 }
 
+/** A post on the Village Board (Directory homepage) — see schema.sql for why this is seed-only for now. */
+export type BoardPostKind = "announcement" | "event" | "org_callout";
+
+export interface BoardPost {
+  id: string;
+  kind: BoardPostKind;
+  title: string;
+  body: string;
+  /** Event-only. */
+  event_date: string | null;
+  location: string | null;
+  /** Org callout-only — the org's display name. */
+  org_name: string | null;
+  link_url: string | null;
+  created_at: string;
+}
+
+/** One row in the Directory's "Top Contributors" list — enough of a profile to render a chip. */
+export interface TopContributor {
+  id: string;
+  name: string;
+  avatar_url: string | null;
+  avatar_preset: AvatarPreset | null;
+  primary_lens: Lens;
+  hours_contributed: number;
+}
+
 /** The id of the shared community account that "Donate to the Community Pot" sends Hours to. */
 export const COMMUNITY_POT_PROFILE_ID = "community-pot";
 

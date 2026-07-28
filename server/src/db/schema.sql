@@ -96,7 +96,27 @@ CREATE TABLE IF NOT EXISTS comments (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- The Village Board on the Directory homepage: platform announcements,
+-- events, and organization call-outs. Seed-only for now — there's no
+-- admin role or authoring UI yet, so these come from seed.ts the same
+-- way demo members do (see the note there).
+CREATE TABLE IF NOT EXISTS board_posts (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('announcement', 'event', 'org_callout')),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  -- Event-only.
+  event_date TEXT,
+  location TEXT,
+  -- Org callout-only — just a display name for now, since there's no
+  -- separate Organization entity in the data model.
+  org_name TEXT,
+  link_url TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_offers_profile ON offers(profile_id);
+CREATE INDEX IF NOT EXISTS idx_board_posts_kind ON board_posts(kind);
 CREATE INDEX IF NOT EXISTS idx_comments_subject_profile ON comments(subject_profile);
 CREATE INDEX IF NOT EXISTS idx_connections_from_profile ON connections(from_profile);
 CREATE INDEX IF NOT EXISTS idx_connections_to_profile ON connections(to_profile);

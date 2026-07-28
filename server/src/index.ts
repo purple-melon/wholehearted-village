@@ -13,6 +13,7 @@ import { locationsRouter } from "./routes/locations.routes.js";
 import { connectionsRouter } from "./routes/connections.routes.js";
 import { transactionsRouter } from "./routes/transactions.routes.js";
 import { commentsRouter } from "./routes/comments.routes.js";
+import { boardRouter } from "./routes/board.routes.js";
 
 runMigrations();
 
@@ -30,6 +31,7 @@ app.use("/api/locations", requireAuth, locationsRouter);
 app.use("/api/connections", requireAuth, connectionsRouter);
 app.use("/api/transactions", requireAuth, transactionsRouter);
 app.use("/api/comments", requireAuth, commentsRouter);
+app.use("/api/board", requireAuth, boardRouter);
 
 // Must be registered last so it catches errors thrown by the routes above.
 app.use(errorHandler);

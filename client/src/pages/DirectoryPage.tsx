@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { DirectoryFilterBar } from "../components/directory/DirectoryFilterBar";
 import type { DirectoryFilterState } from "../components/directory/DirectoryFilterBar";
 import { MemberCard } from "../components/directory/MemberCard";
+import { MessageBoard } from "../components/messageboard/MessageBoard";
 import type { DirectoryMember } from "../types/domain";
 
 const EMPTY_FILTERS: DirectoryFilterState = { lens: null, kind: null, reach: null, search: "" };
@@ -36,6 +37,8 @@ export function DirectoryPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
+      <MessageBoard />
+
       <DirectoryFilterBar filters={filters} onFiltersChange={setFilters} />
 
       {error && <p className="text-sm text-red-700">{error}</p>}

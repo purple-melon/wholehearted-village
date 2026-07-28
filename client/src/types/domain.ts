@@ -126,4 +126,35 @@ export interface ProfileWithDetails extends Profile {
   comments: CommentWithAuthor[];
 }
 
+/** A post on the Village Board (Directory homepage) — seed-only for now, no authoring UI. */
+export type BoardPostKind = "announcement" | "event" | "org_callout";
+
+export interface BoardPost {
+  id: string;
+  kind: BoardPostKind;
+  title: string;
+  body: string;
+  event_date: string | null;
+  location: string | null;
+  org_name: string | null;
+  link_url: string | null;
+  created_at: string;
+}
+
+/** One row in the Directory's "Top Contributors" list. */
+export interface TopContributor {
+  id: string;
+  name: string;
+  avatar_url: string | null;
+  avatar_preset: AvatarPreset | null;
+  primary_lens: Lens;
+  hours_contributed: number;
+}
+
+/** Shape returned by GET /api/board. */
+export interface Board {
+  posts: BoardPost[];
+  top_contributors: TopContributor[];
+}
+
 export const COMMUNITY_POT_PROFILE_ID = "community-pot";

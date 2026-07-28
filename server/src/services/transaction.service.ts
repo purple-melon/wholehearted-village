@@ -3,7 +3,7 @@ import { generateId } from "../utils/ids.js";
 import { NotFoundError, ValidationError } from "../utils/errors.js";
 import { getExplorerTxUrl, isBlockchainEnabled, transferHoursOnChain } from "./blockchain.service.js";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain.js";
-import type { ReputationStats, Transaction } from "../types/domain.js";
+import type { ReputationStats, TopContributor, Transaction } from "../types/domain.js";
 
 /**
  * A transaction plus a ready-to-use link to view it on the Monad
@@ -189,4 +189,29 @@ export function getReputationStats(profileId: string): ReputationStats {
     // *you* were helped, so it's excluded here (it's what `hours_given` is for).
     hours_contributed: received.total + donatedToPot.total,
   };
+}
+
+/**
+ * The Directory's "Top Contributors" list: members ranked by the same
+ * `hours_contributed` formula as getReputationStats (Hours received +
+ * donated to the pot), highest first, excluding anyone at zero.
+ */
+export function listTopContributors(limit: number): TopContributor[] {
+  return db
+    .prepare(
+      `SELECT * FROM (
+         SELECT
+           p.id, p.name, p.avatar_url, p.avatar_preset, p.primary_lens,
+           (
+             (SELECT COALESCE(SUM(hours), 0) FROM transactions WHERE to_profile = p.id)
+             + (SELECT COALESCE(SUM(hours), 0) FROM transactions WHERE from_profile = p.id AND to_profile = @potId)
+           ) AS hours_contributed
+         FROM profiles p
+         WHERE p.id != @potId
+       )
+       WHERE hours_contributed > 0
+       ORDER BY hours_contributed DESC, id ASC
+       LIMIT @limit`,
+    )
+    .all({ potId: COMMUNITY_POT_PROFILE_ID, limit }) as TopContributor[];
 }

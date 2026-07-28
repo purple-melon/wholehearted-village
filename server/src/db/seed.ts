@@ -15,8 +15,9 @@ import { createProfile } from "../services/profile.service.js";
 import { addOffer } from "../services/offer.service.js";
 import { sendHours } from "../services/transaction.service.js";
 import { createMemberWallet, dripGasToNewWallet, isBlockchainEnabled } from "../services/blockchain.service.js";
+import { generateId } from "../utils/ids.js";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain.js";
-import type { Lens, OfferKind, Reach } from "../types/domain.js";
+import type { BoardPostKind, Lens, OfferKind, Reach } from "../types/domain.js";
 
 const DEMO_PASSWORD = "village123";
 
@@ -24,9 +25,11 @@ runMigrations();
 
 // Wipe existing data so this script is idempotent during development.
 db.exec(`
+  DELETE FROM comments;
   DELETE FROM transactions;
   DELETE FROM connections;
   DELETE FROM offers;
+  DELETE FROM board_posts;
   DELETE FROM profiles;
   DELETE FROM auth_users;
 `);
@@ -253,6 +256,62 @@ const paymentsFromLeo: Array<[name: string, hours: number, note: string]> = [
 ];
 for (const [name, hours, note] of paymentsFromLeo) {
   await sendHours(leoId, profileIdByName.get(name)!, hours, note);
+}
+
+/**
+ * The Village Board on the Directory homepage (announcements/events/org
+ * call-outs). No admin role or authoring UI exists yet, so this is the
+ * only place these come from — see the note on board_posts in schema.sql.
+ */
+function daysFromNow(days: number): string {
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+}
+
+interface BoardPostSpec {
+  kind: BoardPostKind;
+  title: string;
+  body: string;
+  event_date?: string;
+  location?: string;
+  org_name?: string;
+  link_url?: string;
+}
+
+const boardPostSpecs: BoardPostSpec[] = [
+  {
+    kind: "announcement",
+    title: "Welcome to the redesigned Directory",
+    body: "You can now browse every offer and request village-wide from the Offers Board, and leave feedback after an Hours exchange.",
+  },
+  {
+    kind: "event",
+    title: "Village Potluck & Skill Share",
+    body: "Bring a dish and a 10-minute skill to teach — casual, all lenses welcome.",
+    event_date: daysFromNow(14),
+    location: "Portland, OR",
+  },
+  {
+    kind: "org_callout",
+    title: "Volunteers needed for a community garden build",
+    body: "Looking for a weekend crew to help build raised beds for a new neighborhood plot.",
+    org_name: "Regenerate Collective",
+  },
+];
+
+for (const post of boardPostSpecs) {
+  db.prepare(
+    `INSERT INTO board_posts (id, kind, title, body, event_date, location, org_name, link_url)
+     VALUES (@id, @kind, @title, @body, @event_date, @location, @org_name, @link_url)`,
+  ).run({
+    id: generateId(),
+    kind: post.kind,
+    title: post.title,
+    body: post.body,
+    event_date: post.event_date ?? null,
+    location: post.location ?? null,
+    org_name: post.org_name ?? null,
+    link_url: post.link_url ?? null,
+  });
 }
 
 console.log(`Seeded ${memberSpecs.length} members. Log in with any *@example.com address and password "${DEMO_PASSWORD}".`);

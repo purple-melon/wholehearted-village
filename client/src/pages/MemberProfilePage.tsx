@@ -51,7 +51,13 @@ export function MemberProfilePage(): JSX.Element {
       )}
 
       <div className="flex items-start gap-4">
-        <Avatar name={member.name} avatarUrl={member.avatar_url} primaryLens={member.primary_lens} size="large" />
+        <Avatar
+          name={member.name}
+          avatarUrl={member.avatar_url}
+          avatarPreset={member.avatar_preset}
+          primaryLens={member.primary_lens}
+          size="large"
+        />
         <div>
           <h1 className="font-heading text-2xl text-ink">{member.name}</h1>
           <div className="mt-1 flex flex-wrap gap-1.5">

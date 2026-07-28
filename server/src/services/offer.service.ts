@@ -74,7 +74,7 @@ export function listAllOffers(filters: OffersBoardFilters): OfferWithProfile[] {
     .prepare(
       `SELECT
          o.id, o.profile_id, o.text, o.kind, o.created_at,
-         p.name AS profile_name, p.avatar_url AS profile_avatar_url,
+         p.name AS profile_name, p.avatar_url AS profile_avatar_url, p.avatar_preset AS profile_avatar_preset,
          p.primary_lens AS profile_primary_lens, p.location AS profile_location,
          p.reach AS profile_reach
        FROM offers o

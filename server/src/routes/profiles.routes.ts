@@ -38,6 +38,7 @@ const socialHandleSchema = z
 
 const updateProfileSchema = createProfileSchema.partial().extend({
   membership_contribution: z.enum(["money", "service_hours"]).nullable().optional(),
+  avatar_preset: z.enum(["sprout", "sun", "butterfly", "wave", "star"]).nullable().optional(),
   website_url: z.string().url("Enter a full URL, e.g. https://example.com").nullable().optional(),
   instagram_handle: socialHandleSchema,
   youtube_channel: socialHandleSchema,

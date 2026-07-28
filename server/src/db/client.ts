@@ -51,4 +51,9 @@ export function runMigrations(): void {
   ensureColumn("profiles", "instagram_handle", "instagram_handle TEXT");
   ensureColumn("profiles", "youtube_channel", "youtube_channel TEXT");
   ensureColumn("profiles", "whatsapp_phone", "whatsapp_phone TEXT");
+
+  // Curated preset avatar — see schema.sql. (ensureColumn can't add the
+  // CHECK constraint on an existing table, but the app only ever writes
+  // the five known keys, and schema.sql's CHECK covers fresh databases.)
+  ensureColumn("profiles", "avatar_preset", "avatar_preset TEXT");
 }

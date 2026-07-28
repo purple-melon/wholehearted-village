@@ -4,6 +4,8 @@ import { Button } from "../ui/Button";
 import { TextInput, TextArea } from "../ui/TextInput";
 import { LocationAutocomplete } from "../ui/LocationAutocomplete";
 import { ReachToggle } from "../ui/ReachToggle";
+import { AvatarPicker } from "../ui/AvatarPicker";
+import type { AvatarValue } from "../ui/AvatarPicker";
 import { StepLens } from "../onboarding/StepLens";
 import { updateMyProfile } from "../../api/profiles";
 import { ApiError } from "../../api/client";
@@ -18,6 +20,10 @@ interface EditProfileModalProps {
 /** "Edit profile" from My Village (PRD 5.6). Reuses the lens picker from onboarding. */
 export function EditProfileModal({ profile, onClose }: EditProfileModalProps): JSX.Element {
   const [name, setName] = useState(profile.name);
+  const [avatar, setAvatar] = useState<AvatarValue>({
+    avatarUrl: profile.avatar_url,
+    avatarPreset: profile.avatar_preset,
+  });
   const [bio, setBio] = useState(profile.bio);
   const [location, setLocation] = useState(profile.location ?? "");
   const [reach, setReach] = useState(profile.reach);
@@ -36,6 +42,8 @@ export function EditProfileModal({ profile, onClose }: EditProfileModalProps): J
     try {
       await updateMyProfile({
         name: name.trim(),
+        avatar_url: avatar.avatarUrl?.trim() || null,
+        avatar_preset: avatar.avatarPreset,
         bio: bio.trim(),
         location: location.trim() || null,
         reach,
@@ -57,6 +65,7 @@ export function EditProfileModal({ profile, onClose }: EditProfileModalProps): J
   return (
     <Modal title="Edit profile" onClose={onClose}>
       <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+        <AvatarPicker name={name} primaryLens={primaryLens} value={avatar} onChange={setAvatar} />
         <TextInput label="Name" value={name} onChange={(e) => setName(e.target.value)} />
         <TextArea label="Bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
         <LocationAutocomplete label="Location" value={location} onChange={setLocation} />

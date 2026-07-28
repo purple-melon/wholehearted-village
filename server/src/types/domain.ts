@@ -24,6 +24,11 @@ export type ConnectionStatus = "pending" | "accepted" | "declined";
 /** How a member fulfills their Membership commitment (PRD section 5.7). */
 export type MembershipContribution = "money" | "service_hours";
 
+/** A curated set of friendly emoji avatars, for members who'd rather not link a photo. */
+export type AvatarPreset = "sprout" | "sun" | "butterfly" | "wave" | "star";
+
+export const ALL_AVATAR_PRESETS: readonly AvatarPreset[] = ["sprout", "sun", "butterfly", "wave", "star"];
+
 /**
  * A member of the Village.
  *
@@ -33,7 +38,9 @@ export type MembershipContribution = "money" | "service_hours";
 export interface Profile {
   id: string;
   name: string;
+  /** At most one of avatar_url / avatar_preset is ever set — see schema.sql. Neither set falls back to initials. */
   avatar_url: string | null;
+  avatar_preset: AvatarPreset | null;
   bio: string;
   primary_lens: Lens;
   /** Up to 2 secondary lenses. Stored as JSON in SQLite, exposed as an array here. */
@@ -68,6 +75,7 @@ export interface Offer {
 export interface OfferWithProfile extends Offer {
   profile_name: string;
   profile_avatar_url: string | null;
+  profile_avatar_preset: AvatarPreset | null;
   profile_primary_lens: Lens;
   profile_location: string | null;
   profile_reach: Reach;

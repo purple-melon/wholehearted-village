@@ -1,5 +1,6 @@
 import { apiFetch } from "./client";
 import type {
+  AvatarPreset,
   DirectoryMember,
   Lens,
   MembershipContribution,
@@ -54,6 +55,7 @@ export function getProfile(id: string): Promise<ProfileWithDetails> {
 
 export interface UpdateProfileInput extends Partial<CreateProfileInput> {
   membership_contribution?: MembershipContribution | null;
+  avatar_preset?: AvatarPreset | null;
   website_url?: string | null;
   instagram_handle?: string | null;
   youtube_channel?: string | null;

@@ -42,6 +42,7 @@ export function NavBar(): JSX.Element {
             <Avatar
               name={profile.name}
               avatarUrl={profile.avatar_url}
+              avatarPreset={profile.avatar_preset}
               primaryLens={profile.primary_lens}
               size="small"
             />

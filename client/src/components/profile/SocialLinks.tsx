@@ -52,13 +52,19 @@ function buildLinks(profile: LinkableProfile): LinkSpec[] {
   return links;
 }
 
+interface SocialLinksProps {
+  profile: LinkableProfile;
+  /** Extra classes for the wrapper (e.g. spacing to match surrounding layout) — only applied when there's something to show. */
+  className?: string;
+}
+
 /** PRD 5.3-adjacent: the optional website/social/WhatsApp links a member can add to their profile. */
-export function SocialLinks({ profile }: { profile: LinkableProfile }): JSX.Element | null {
+export function SocialLinks({ profile, className = "" }: SocialLinksProps): JSX.Element | null {
   const links = buildLinks(profile);
   if (links.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex flex-wrap gap-2 ${className}`}>
       {links.map((link) => (
         <a
           key={link.key}

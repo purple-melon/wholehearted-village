@@ -5,9 +5,11 @@ import { listTransactions } from "../api/transactions";
 import { ApiError } from "../api/client";
 import { LensTag } from "../components/ui/LensTag";
 import { Button } from "../components/ui/Button";
+import { Avatar } from "../components/ui/Avatar";
 import { ManageOffersList } from "../components/profile/ManageOffersList";
 import { TransactionHistory } from "../components/profile/TransactionHistory";
 import { MemberComments } from "../components/profile/MemberComments";
+import { SocialLinks } from "../components/profile/SocialLinks";
 import { EditProfileModal } from "../components/modals/EditProfileModal";
 import { LeaveFeedbackModal } from "../components/modals/LeaveFeedbackModal";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain";
@@ -49,9 +51,21 @@ export function MyVillagePage(): JSX.Element {
 
   return (
     <div className="max-w-2xl space-y-8">
+      <div className="flex flex-col items-center gap-1 text-center">
+        <Avatar
+          name={profile.name}
+          avatarUrl={profile.avatar_url}
+          avatarPreset={profile.avatar_preset}
+          primaryLens={profile.primary_lens}
+          size="large"
+        />
+        <h1 className="mt-1 font-heading text-2xl text-ink">{profile.name}</h1>
+        {profile.location && <p className="text-sm text-ink-muted">{profile.location}</p>}
+      </div>
+
       <div className="rounded-2xl border border-border bg-surface p-8 text-center">
         <p className="font-heading text-5xl text-hours">{profile.hours_balance}</p>
-        <p className="text-sm text-ink-muted">Hours</p>
+        <p className="text-sm text-ink-muted">Your Hours</p>
       </div>
 
       <div>
@@ -74,6 +88,7 @@ export function MyVillagePage(): JSX.Element {
             {profile.bio || "Add a bio to tell the Village what moves you."}
           </p>
         </div>
+        <SocialLinks profile={profile} className="mb-4" />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <ManageOffersList
             title="Offers"

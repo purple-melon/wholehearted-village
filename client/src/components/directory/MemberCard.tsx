@@ -13,7 +13,12 @@ export function MemberCard({ member }: { member: DirectoryMember }): JSX.Element
       className="block rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-hours/50"
     >
       <div className="flex items-start gap-3">
-        <Avatar name={member.name} avatarUrl={member.avatar_url} primaryLens={member.primary_lens} />
+        <Avatar
+          name={member.name}
+          avatarUrl={member.avatar_url}
+          avatarPreset={member.avatar_preset}
+          primaryLens={member.primary_lens}
+        />
         <div className="min-w-0">
           <p className="truncate font-heading text-lg text-ink">{member.name}</p>
           <div className="mt-1 flex flex-wrap gap-1">

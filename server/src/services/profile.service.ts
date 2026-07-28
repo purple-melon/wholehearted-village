@@ -4,7 +4,7 @@ import { listOffersForProfile } from "./offer.service.js";
 import { getReputationStats } from "./transaction.service.js";
 import { createMemberWallet, fundNewMemberWallet, isBlockchainEnabled } from "./blockchain.service.js";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain.js";
-import type { DirectoryMember, Lens, OfferKind, Profile, Reach } from "../types/domain.js";
+import type { AvatarPreset, DirectoryMember, Lens, OfferKind, Profile, Reach } from "../types/domain.js";
 
 /**
  * Raw shape of a `profiles` row as SQLite returns it: `thread_lenses` is
@@ -16,6 +16,7 @@ interface ProfileRow {
   id: string;
   name: string;
   avatar_url: string | null;
+  avatar_preset: AvatarPreset | null;
   bio: string;
   primary_lens: Lens;
   thread_lenses: string;
@@ -128,6 +129,7 @@ export function getProfileById(id: string): Profile {
 export interface UpdateProfileInput {
   name?: string;
   avatar_url?: string | null;
+  avatar_preset?: AvatarPreset | null;
   bio?: string;
   primary_lens?: Lens;
   thread_lenses?: Lens[];
@@ -143,6 +145,7 @@ export interface UpdateProfileInput {
 const UPDATABLE_FIELDS = [
   "name",
   "avatar_url",
+  "avatar_preset",
   "bio",
   "primary_lens",
   "thread_lenses",

@@ -17,6 +17,7 @@ export function OfferCard({ offer }: { offer: OfferWithProfile }): JSX.Element {
       <Avatar
         name={offer.profile_name}
         avatarUrl={offer.profile_avatar_url}
+        avatarPreset={offer.profile_avatar_preset}
         primaryLens={offer.profile_primary_lens}
         size="small"
       />

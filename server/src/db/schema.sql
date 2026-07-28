@@ -17,7 +17,12 @@ CREATE TABLE IF NOT EXISTS auth_users (
 CREATE TABLE IF NOT EXISTS profiles (
   id TEXT PRIMARY KEY REFERENCES auth_users(id),
   name TEXT NOT NULL,
+  -- A member has at most one of avatar_url (a linked photo) or avatar_preset
+  -- (one of a handful of curated emoji avatars) — the client always sends
+  -- both together so only one is ever set. Neither set falls back to
+  -- initials (see client/src/components/ui/Avatar.tsx).
   avatar_url TEXT,
+  avatar_preset TEXT CHECK (avatar_preset IS NULL OR avatar_preset IN ('sprout', 'sun', 'butterfly', 'wave', 'star')),
   bio TEXT NOT NULL DEFAULT '',
   primary_lens TEXT NOT NULL CHECK (primary_lens IN ('People', 'Planet', 'Prosperity', 'Purpose')),
   -- JSON-encoded array of up to 2 secondary lenses, e.g. '["Planet","Purpose"]'.

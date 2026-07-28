@@ -8,3 +8,4 @@ build/
 server/data/*.sqlite*
 .DS_Store
 .claude/settings.local.json
+.vercel

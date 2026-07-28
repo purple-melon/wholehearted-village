@@ -1,4 +1,5 @@
-import { TextInput } from "../ui/TextInput";
+import { LocationAutocomplete } from "../ui/LocationAutocomplete";
+import { ReachToggle } from "../ui/ReachToggle";
 import type { Reach } from "../../types/domain";
 
 interface StepLocationProps {
@@ -17,30 +18,14 @@ export function StepLocation({
   return (
     <div className="space-y-4">
       <h2 className="font-heading text-2xl text-ink">Where are you?</h2>
-      <TextInput
+      <LocationAutocomplete
         label="Location (optional)"
         placeholder="e.g. Portland, OR"
         value={location}
-        onChange={(e) => onLocationChange(e.target.value)}
+        onChange={onLocationChange}
       />
 
-      <div>
-        <span className="mb-1.5 block text-sm font-medium text-ink-muted">Reach</span>
-        <div className="flex gap-2">
-          {(["local", "global"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => onReachChange(option)}
-              className={`rounded-full border px-4 py-1.5 text-sm capitalize transition-colors ${
-                reach === option ? "border-hours bg-hours/10 text-hours" : "border-border bg-surface text-ink-muted"
-              }`}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      </div>
+      <ReachToggle reach={reach} onReachChange={onReachChange} />
     </div>
   );
 }

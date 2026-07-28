@@ -10,6 +10,7 @@ import {
 } from "../services/profile.service.js";
 import { addOffer, deleteOffer, listOffersForProfile } from "../services/offer.service.js";
 import { getReputationStats } from "../services/transaction.service.js";
+import { listCommentsForProfile } from "../services/comment.service.js";
 
 export const profilesRouter = Router();
 
@@ -25,8 +26,27 @@ const createProfileSchema = z.object({
   reach: z.enum(["local", "global"]).default("local"),
 });
 
+// Handles/channels are stored without a leading "@" so display code can add
+// it back consistently (and so "@foo" and "foo" don't end up as different values).
+const socialHandleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .transform((value) => value.replace(/^@+/, ""))
+  .nullable()
+  .optional();
+
 const updateProfileSchema = createProfileSchema.partial().extend({
   membership_contribution: z.enum(["money", "service_hours"]).nullable().optional(),
+  website_url: z.string().url("Enter a full URL, e.g. https://example.com").nullable().optional(),
+  instagram_handle: socialHandleSchema,
+  youtube_channel: socialHandleSchema,
+  whatsapp_phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d][\d\s()-]{6,}$/, "Enter a valid phone number")
+    .nullable()
+    .optional(),
 });
 
 const addOfferSchema = z.object({
@@ -70,6 +90,7 @@ profilesRouter.get(
       ...profile,
       offers: listOffersForProfile(profile.id),
       stats: getReputationStats(profile.id),
+      comments: listCommentsForProfile(profile.id),
     });
   }),
 );
@@ -109,6 +130,7 @@ profilesRouter.get(
       ...profile,
       offers: listOffersForProfile(profile.id),
       stats: getReputationStats(profile.id),
+      comments: listCommentsForProfile(profile.id),
     });
   }),
 );

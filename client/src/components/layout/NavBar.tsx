@@ -4,6 +4,7 @@ import { Avatar } from "../ui/Avatar";
 
 const NAV_LINKS = [
   { to: "/directory", label: "Directory" },
+  { to: "/offers", label: "Offers Board" },
   { to: "/my-village", label: "My Village" },
   { to: "/membership", label: "Membership" },
 ];
@@ -19,7 +20,7 @@ export function NavBar(): JSX.Element {
     <header className="border-b border-border bg-canvas">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
         <NavLink to="/directory" className="font-heading text-lg text-ink">
-          WholeHearted Village Directory + Timebank
+          WholeHearted Village Community Exchange
         </NavLink>
 
         <nav className="flex items-center gap-6">

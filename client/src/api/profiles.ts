@@ -54,6 +54,10 @@ export function getProfile(id: string): Promise<ProfileWithDetails> {
 
 export interface UpdateProfileInput extends Partial<CreateProfileInput> {
   membership_contribution?: MembershipContribution | null;
+  website_url?: string | null;
+  instagram_handle?: string | null;
+  youtube_channel?: string | null;
+  whatsapp_phone?: string | null;
 }
 
 /** Used by "Edit profile" from My Village, and by the Membership page's money/service-hours choice. */

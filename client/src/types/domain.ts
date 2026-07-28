@@ -32,6 +32,10 @@ export interface Profile {
   thread_lenses: Lens[];
   location: string | null;
   reach: Reach;
+  website_url: string | null;
+  instagram_handle: string | null;
+  youtube_channel: string | null;
+  whatsapp_phone: string | null;
   hours_balance: number;
   membership_contribution: MembershipContribution | null;
   created_at: string;
@@ -43,6 +47,15 @@ export interface Offer {
   text: string;
   kind: OfferKind;
   created_at: string;
+}
+
+/** One row on the Offers Board: an offer/seek plus its owning member's public info. */
+export interface OfferWithProfile extends Offer {
+  profile_name: string;
+  profile_avatar_url: string | null;
+  profile_primary_lens: Lens;
+  profile_location: string | null;
+  profile_reach: Reach;
 }
 
 export interface Connection {
@@ -64,7 +77,28 @@ export interface Transaction {
   tx_hash: string | null;
   /** [PHASE 2] Ready-to-use link to view the transaction on the Monad explorer, when tx_hash is set. */
   explorer_url: string | null;
+  /** Whether feedback has already been left for this exchange (see Comment) — at most one per transaction. */
+  has_comment: boolean;
   created_at: string;
+}
+
+/**
+ * Text-only feedback (deliberately no star/numeric score) left by the
+ * member who sent Hours for a transaction, about the member who received
+ * them. At most one per transaction.
+ */
+export interface Comment {
+  id: string;
+  transaction_id: string;
+  author_profile: string;
+  subject_profile: string;
+  text: string;
+  created_at: string;
+}
+
+export interface CommentWithAuthor extends Comment {
+  author_name: string;
+  author_avatar_url: string | null;
 }
 
 /** A Directory card: a profile plus its offers and total Hours contributed. */
@@ -83,6 +117,7 @@ export interface ReputationStats {
 export interface ProfileWithDetails extends Profile {
   offers: Offer[];
   stats: ReputationStats;
+  comments: CommentWithAuthor[];
 }
 
 export const COMMUNITY_POT_PROFILE_ID = "community-pot";

@@ -5,15 +5,22 @@ import { getExplorerTxUrl, isBlockchainEnabled, transferHoursOnChain } from "./b
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain.js";
 import type { ReputationStats, Transaction } from "../types/domain.js";
 
-/** A transaction plus a ready-to-use link to view it on the Monad explorer, when it has an on-chain mirror. */
+/**
+ * A transaction plus a ready-to-use link to view it on the Monad
+ * explorer, when it has an on-chain mirror, and whether feedback (see
+ * comment.service.ts) has already been left for it — at most one comment
+ * per transaction, so the client can show "Leave feedback" only once.
+ */
 export interface TransactionWithExplorerUrl extends Transaction {
   explorer_url: string | null;
+  has_comment: boolean;
 }
 
-function withExplorerUrl(transaction: Transaction): TransactionWithExplorerUrl {
+function withExplorerUrl(transaction: Transaction, hasComment: boolean): TransactionWithExplorerUrl {
   return {
     ...transaction,
     explorer_url: transaction.tx_hash ? getExplorerTxUrl(transaction.tx_hash) : null,
+    has_comment: hasComment,
   };
 }
 
@@ -125,7 +132,8 @@ export async function sendHours(
     }
   }
 
-  return withExplorerUrl(transaction);
+  // Brand new — nothing could have commented on it yet.
+  return withExplorerUrl(transaction, false);
 }
 
 /** Convenience wrapper for the "Donate to the Community Pot" toggle (PRD section 5.5). */
@@ -137,14 +145,21 @@ export async function donateToCommunityPot(
   return sendHours(fromProfileId, COMMUNITY_POT_PROFILE_ID, hours, note);
 }
 
+interface TransactionRow extends Transaction {
+  has_comment: 0 | 1;
+}
+
 /** All transactions a profile sent or received, newest first — the "My Village" history (PRD 5.6). */
 export function listTransactionsForProfile(profileId: string): TransactionWithExplorerUrl[] {
-  const transactions = db
+  const rows = db
     .prepare(
-      "SELECT * FROM transactions WHERE from_profile = ? OR to_profile = ? ORDER BY created_at DESC",
+      `SELECT t.*, EXISTS(SELECT 1 FROM comments c WHERE c.transaction_id = t.id) AS has_comment
+       FROM transactions t
+       WHERE t.from_profile = ? OR t.to_profile = ?
+       ORDER BY t.created_at DESC`,
     )
-    .all(profileId, profileId) as Transaction[];
-  return transactions.map(withExplorerUrl);
+    .all(profileId, profileId) as TransactionRow[];
+  return rows.map((row) => withExplorerUrl(row, row.has_comment === 1));
 }
 
 /** Computes the reputation numbers shown on a member's profile (PRD section 5.3). */

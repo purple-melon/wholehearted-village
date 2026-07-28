@@ -40,6 +40,11 @@ export interface Profile {
   thread_lenses: Lens[];
   location: string | null;
   reach: Reach;
+  /** Optional links a member can add to their profile — all nullable, nothing here is required. */
+  website_url: string | null;
+  instagram_handle: string | null;
+  youtube_channel: string | null;
+  whatsapp_phone: string | null;
   hours_balance: number;
   membership_contribution: MembershipContribution | null;
   /** [PHASE 2] The member's on-chain wallet address, if the blockchain integration is enabled. Public. */
@@ -54,6 +59,18 @@ export interface Offer {
   text: string;
   kind: OfferKind;
   created_at: string;
+}
+
+/**
+ * One row on the Offers Board: an offer/seek plus enough of its owning
+ * member's profile to render a card without a second lookup per row.
+ */
+export interface OfferWithProfile extends Offer {
+  profile_name: string;
+  profile_avatar_url: string | null;
+  profile_primary_lens: Lens;
+  profile_location: string | null;
+  profile_reach: Reach;
 }
 
 /** A Connect request from one member to another. */
@@ -81,6 +98,27 @@ export interface Transaction {
   /** [PHASE 2] The on-chain transaction hash, if this transfer was mirrored on Monad. */
   tx_hash: string | null;
   created_at: string;
+}
+
+/**
+ * Text-only feedback (deliberately no star/numeric score — see the "no
+ * star ratings" note on ReputationStats) left by the member who sent
+ * Hours for a transaction (the one who was helped), about the member who
+ * received them (the one who helped). At most one per transaction.
+ */
+export interface Comment {
+  id: string;
+  transaction_id: string;
+  author_profile: string;
+  subject_profile: string;
+  text: string;
+  created_at: string;
+}
+
+/** A comment plus enough of its author's profile to render it without a second lookup. */
+export interface CommentWithAuthor extends Comment {
+  author_name: string;
+  author_avatar_url: string | null;
 }
 
 /** The id of the shared community account that "Donate to the Community Pot" sends Hours to. */

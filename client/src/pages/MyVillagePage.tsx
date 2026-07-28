@@ -7,7 +7,9 @@ import { LensTag } from "../components/ui/LensTag";
 import { Button } from "../components/ui/Button";
 import { ManageOffersList } from "../components/profile/ManageOffersList";
 import { TransactionHistory } from "../components/profile/TransactionHistory";
+import { MemberComments } from "../components/profile/MemberComments";
 import { EditProfileModal } from "../components/modals/EditProfileModal";
+import { LeaveFeedbackModal } from "../components/modals/LeaveFeedbackModal";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain";
 import type { Transaction } from "../types/domain";
 
@@ -18,11 +20,16 @@ export function MyVillagePage(): JSX.Element {
   const [nameById, setNameById] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [feedbackTransaction, setFeedbackTransaction] = useState<Transaction | null>(null);
 
-  useEffect(() => {
+  function loadTransactions(): void {
     listTransactions()
       .then(setTransactions)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Couldn't load your history"));
+  }
+
+  useEffect(() => {
+    loadTransactions();
 
     // Transactions only store profile ids; the Directory listing gives us
     // every member's name in one request so history rows can show names.
@@ -89,9 +96,16 @@ export function MyVillagePage(): JSX.Element {
         <h2 className="mb-3 font-heading text-xl text-ink">Transaction history</h2>
         {error && <p className="text-sm text-red-700">{error}</p>}
         {transactions && (
-          <TransactionHistory transactions={transactions} myProfileId={profile.id} nameById={nameById} />
+          <TransactionHistory
+            transactions={transactions}
+            myProfileId={profile.id}
+            nameById={nameById}
+            onLeaveFeedback={setFeedbackTransaction}
+          />
         )}
       </div>
+
+      <MemberComments comments={profile.comments} currentProfileId={profile.id} onChange={refreshProfile} />
 
       {isEditing && (
         <EditProfileModal
@@ -99,6 +113,18 @@ export function MyVillagePage(): JSX.Element {
           onClose={() => {
             setIsEditing(false);
             void refreshProfile();
+          }}
+        />
+      )}
+
+      {feedbackTransaction && (
+        <LeaveFeedbackModal
+          counterpartyName={nameById[feedbackTransaction.to_profile] ?? "this member"}
+          transactionId={feedbackTransaction.id}
+          onClose={() => setFeedbackTransaction(null)}
+          onSent={() => {
+            setFeedbackTransaction(null);
+            loadTransactions();
           }}
         />
       )}

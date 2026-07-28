@@ -4,6 +4,7 @@ import { AppShell } from "./components/layout/AppShell";
 import { LoginPage } from "./pages/LoginPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { DirectoryPage } from "./pages/DirectoryPage";
+import { OffersBoardPage } from "./pages/OffersBoardPage";
 import { MemberProfilePage } from "./pages/MemberProfilePage";
 import { MyVillagePage } from "./pages/MyVillagePage";
 import { MembershipPage } from "./pages/MembershipPage";
@@ -50,6 +51,7 @@ export default function App(): JSX.Element {
     <AppShell>
       <Routes>
         <Route path="/directory" element={<DirectoryPage />} />
+        <Route path="/offers" element={<OffersBoardPage />} />
         <Route path="/member/:id" element={<MemberProfilePage />} />
         <Route path="/my-village" element={<MyVillagePage />} />
         <Route path="/membership" element={<MembershipPage />} />

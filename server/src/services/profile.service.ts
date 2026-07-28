@@ -21,6 +21,10 @@ interface ProfileRow {
   thread_lenses: string;
   location: string | null;
   reach: Reach;
+  website_url: string | null;
+  instagram_handle: string | null;
+  youtube_channel: string | null;
+  whatsapp_phone: string | null;
   hours_balance: number;
   membership_contribution: Profile["membership_contribution"];
   wallet_address: string | null;
@@ -129,6 +133,10 @@ export interface UpdateProfileInput {
   thread_lenses?: Lens[];
   location?: string | null;
   reach?: Reach;
+  website_url?: string | null;
+  instagram_handle?: string | null;
+  youtube_channel?: string | null;
+  whatsapp_phone?: string | null;
   membership_contribution?: Profile["membership_contribution"];
 }
 
@@ -140,6 +148,10 @@ const UPDATABLE_FIELDS = [
   "thread_lenses",
   "location",
   "reach",
+  "website_url",
+  "instagram_handle",
+  "youtube_channel",
+  "whatsapp_phone",
   "membership_contribution",
 ] as const satisfies readonly (keyof UpdateProfileInput)[];
 

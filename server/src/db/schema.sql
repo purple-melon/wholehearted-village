@@ -24,6 +24,12 @@ CREATE TABLE IF NOT EXISTS profiles (
   thread_lenses TEXT NOT NULL DEFAULT '[]',
   location TEXT,
   reach TEXT NOT NULL DEFAULT 'local' CHECK (reach IN ('local', 'global')),
+  -- Optional links a member can add to their profile. All nullable —
+  -- nothing here is required to join or use the Village.
+  website_url TEXT,
+  instagram_handle TEXT,
+  youtube_channel TEXT,
+  whatsapp_phone TEXT,
   -- Every new member starts with the 3-Hour welcome grant (PRD section 5.1, step 6).
   hours_balance INTEGER NOT NULL DEFAULT 3,
   membership_contribution TEXT CHECK (membership_contribution IN ('money', 'service_hours')),
@@ -71,7 +77,22 @@ CREATE TABLE IF NOT EXISTS transactions (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Text-only feedback (deliberately no star/numeric score — see the "no star
+-- ratings" note on ReputationStats.tsx) left by the member who sent Hours
+-- for a transaction (the one who was helped) about the member who received
+-- them (the one who helped). UNIQUE on transaction_id means at most one
+-- comment per exchange, and there's no comment without a real transaction.
+CREATE TABLE IF NOT EXISTS comments (
+  id TEXT PRIMARY KEY,
+  transaction_id TEXT NOT NULL UNIQUE REFERENCES transactions(id),
+  author_profile TEXT NOT NULL REFERENCES profiles(id),
+  subject_profile TEXT NOT NULL REFERENCES profiles(id),
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_offers_profile ON offers(profile_id);
+CREATE INDEX IF NOT EXISTS idx_comments_subject_profile ON comments(subject_profile);
 CREATE INDEX IF NOT EXISTS idx_connections_from_profile ON connections(from_profile);
 CREATE INDEX IF NOT EXISTS idx_connections_to_profile ON connections(to_profile);
 CREATE INDEX IF NOT EXISTS idx_transactions_from_profile ON transactions(from_profile);

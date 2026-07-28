@@ -8,8 +8,11 @@ import { requireAuth } from "./middleware/auth.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { profilesRouter } from "./routes/profiles.routes.js";
+import { offersRouter } from "./routes/offers.routes.js";
+import { locationsRouter } from "./routes/locations.routes.js";
 import { connectionsRouter } from "./routes/connections.routes.js";
 import { transactionsRouter } from "./routes/transactions.routes.js";
+import { commentsRouter } from "./routes/comments.routes.js";
 
 runMigrations();
 
@@ -22,8 +25,11 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 // Signup/login don't require a session yet — everything after this does.
 app.use("/api/auth", authRouter);
 app.use("/api/profiles", requireAuth, profilesRouter);
+app.use("/api/offers", requireAuth, offersRouter);
+app.use("/api/locations", requireAuth, locationsRouter);
 app.use("/api/connections", requireAuth, connectionsRouter);
 app.use("/api/transactions", requireAuth, transactionsRouter);
+app.use("/api/comments", requireAuth, commentsRouter);
 
 // Must be registered last so it catches errors thrown by the routes above.
 app.use(errorHandler);

@@ -8,6 +8,8 @@ import { LensTag } from "../components/ui/LensTag";
 import { Button } from "../components/ui/Button";
 import { ReputationStats } from "../components/profile/ReputationStats";
 import { OffersList } from "../components/profile/OffersList";
+import { SocialLinks } from "../components/profile/SocialLinks";
+import { MemberComments } from "../components/profile/MemberComments";
 import { ConnectModal } from "../components/modals/ConnectModal";
 import { SendHoursModal } from "../components/modals/SendHoursModal";
 import type { ProfileWithDetails } from "../types/domain";
@@ -64,6 +66,8 @@ export function MemberProfilePage(): JSX.Element {
 
       {member.bio && <p className="text-ink">{member.bio}</p>}
 
+      <SocialLinks profile={member} />
+
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <OffersList title="Offers" offers={offers} />
         <OffersList title="Seeking" offers={seeks} />
@@ -81,6 +85,12 @@ export function MemberProfilePage(): JSX.Element {
       )}
 
       <ReputationStats stats={member.stats} />
+
+      <MemberComments
+        comments={member.comments}
+        currentProfileId={myProfile?.id ?? null}
+        onChange={loadMember}
+      />
 
       {activeModal === "connect" && (
         <ConnectModal

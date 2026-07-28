@@ -45,4 +45,10 @@ export function runMigrations(): void {
   ensureColumn("profiles", "wallet_address", "wallet_address TEXT");
   ensureColumn("profiles", "wallet_private_key", "wallet_private_key TEXT");
   ensureColumn("transactions", "tx_hash", "tx_hash TEXT");
+
+  // Optional profile links — see schema.sql.
+  ensureColumn("profiles", "website_url", "website_url TEXT");
+  ensureColumn("profiles", "instagram_handle", "instagram_handle TEXT");
+  ensureColumn("profiles", "youtube_channel", "youtube_channel TEXT");
+  ensureColumn("profiles", "whatsapp_phone", "whatsapp_phone TEXT");
 }

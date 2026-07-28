@@ -36,7 +36,7 @@ export function LoginPage(): JSX.Element {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-surface p-8">
-        <h1 className="mb-1 font-heading text-2xl text-ink">WholeHearted Village Directory + Timebank</h1>
+        <h1 className="mb-1 font-heading text-2xl text-ink">WholeHearted Village Community Exchange</h1>
         <p className="mb-6 text-sm text-ink-muted">
           {mode === "sign_up"
             ? "Giving Trust a place to live."

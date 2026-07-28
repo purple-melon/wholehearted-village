@@ -12,7 +12,11 @@ export interface DirectoryFilterState {
 interface DirectoryFilterBarProps {
   filters: DirectoryFilterState;
   onFiltersChange: (filters: DirectoryFilterState) => void;
+  /** Overrides the default Directory tagline — pass null to omit it entirely. */
+  heading?: string | null;
 }
+
+const DEFAULT_HEADING = "Give an hour of help. Earn 1 hour. Spend 1 Hour. Receive an hour of help.";
 
 const KIND_OPTIONS: Array<{ value: OfferKind | null; label: string }> = [
   { value: null, label: "All" },
@@ -20,10 +24,10 @@ const KIND_OPTIONS: Array<{ value: OfferKind | null; label: string }> = [
   { value: "seek", label: "Seeking" },
 ];
 
-const REACH_OPTIONS: Array<{ value: Reach | null; label: string }> = [
+const REACH_OPTIONS: Array<{ value: Reach | null; label: string; title?: string }> = [
   { value: null, label: "Everywhere" },
-  { value: "local", label: "Local" },
-  { value: "global", label: "Global" },
+  { value: "local", label: "Local", title: "In-person exchanges near the member's own location" },
+  { value: "global", label: "Global", title: "Open to remote-friendly exchanges with anyone in the Village" },
 ];
 
 function chipClasses(isActive: boolean): string {
@@ -33,12 +37,14 @@ function chipClasses(isActive: boolean): string {
 }
 
 /** The Directory's top filter bar (PRD 5.2): lens chips, offering/seeking toggle, local/global, search. */
-export function DirectoryFilterBar({ filters, onFiltersChange }: DirectoryFilterBarProps): JSX.Element {
+export function DirectoryFilterBar({
+  filters,
+  onFiltersChange,
+  heading = DEFAULT_HEADING,
+}: DirectoryFilterBarProps): JSX.Element {
   return (
     <div className="space-y-3">
-      <p className="font-bold text-ink">
-        Give an hour of help. Earn 1 hour. Spend 1 Hour. Receive an hour of help.
-      </p>
+      {heading && <p className="font-bold text-ink">{heading}</p>}
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => onFiltersChange({ ...filters, lens: null })}
@@ -73,6 +79,7 @@ export function DirectoryFilterBar({ filters, onFiltersChange }: DirectoryFilter
           {REACH_OPTIONS.map((option) => (
             <button
               key={option.label}
+              title={option.title}
               onClick={() => onFiltersChange({ ...filters, reach: option.value })}
               className={chipClasses(filters.reach === option.value)}
             >

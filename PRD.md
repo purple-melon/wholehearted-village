@@ -1,5 +1,7 @@
 # WholeHearted Village — Build Spec for Claude Code
-### Engineering PRD · lean/free prototype · React + Supabase + direct Monad (no Thirdweb)
+### Engineering PRD · lean/free prototype · React + SQLite + custom API · Monad (thirdweb now → direct later)
+
+> **Reality check (actual current stack):** React/TypeScript frontend · **SQLite** database with a **custom API layer + JWT auth** (not Supabase) · on-chain layer present via **thirdweb**, feature-flagged **off**. The intended future direction is a direct Foundry/viem stack (no thirdweb), but that swap is **deferred** — do not change it now. Where this doc says "Supabase," read "SQLite via the API layer."
 
 > **How to use this doc:** This is the source of truth. Reconcile anything already scaffolded to this spec. Build in the numbered **phases** below, in order. After each phase: run the app, verify the acceptance criteria, and commit. Ask before introducing any new paid service, hosted platform, or large dependency — this project is unfunded and must stay free to run while prototyping.
 
@@ -26,7 +28,7 @@ Everything is **backed and banked on the blockchain — because trust needs some
 1. **Keep it free to run.** Prototype on free/open-source tools and free tiers only. No Thirdweb, no paid platforms. Flag any cost before adding it.
 2. **Crypto is invisible in the UI.** Never show the words "crypto," "wallet," "blockchain," or "token" to citizens. They see a balance of **Hours**.
 3. **Database is the source of truth for now.** On-chain mirrors it later; don't block features on the chain.
-4. **Direct, dependency-light on-chain stack.** Foundry + viem/wagmi + MetaMask on Monad. No third-party wallet/deploy platform.
+4. **On-chain: currently thirdweb (off); direct is the future goal.** The intended end-state is Foundry + viem/wagmi + MetaMask on Monad (no third-party platform), but the swap is **deferred** — leave the existing thirdweb layer as-is for now.
 5. **Build in phases, commit per phase, keep it running at every step.** No big-bang.
 6. **Warm and human.** Plain, grounded language in the product. Active voice. No jargon.
 
@@ -35,7 +37,7 @@ Everything is **backed and banked on the blockchain — because trust needs some
 ## 3. Tech stack (assumed baseline — keep what's already chosen if it differs)
 
 - **Frontend:** React + TypeScript + Tailwind CSS. (Vite or Next.js — keep whichever is already scaffolded.)
-- **Backend/DB/Auth:** Supabase (Postgres + Auth + Row Level Security).
+- **Backend/DB/Auth:** **SQLite** + a **custom API layer with JWT auth** (this is what's actually built — not Supabase). Auth rules are enforced in the API/service layer, not database RLS.
 - **On-chain (Phase 8):** Solidity contract via **Foundry**; app↔chain via **wagmi + viem** + **MetaMask**; **Monad testnet** for dev (RPC/chainId/faucet from `docs.monad.xyz`, not hardcoded).
 - **Hosting (later):** any free-tier static host (e.g. Vercel/Netlify free). Decide at launch, not now.
 
@@ -64,7 +66,7 @@ State assumptions at the top of the README and adjust if the repo already differ
 
 ---
 
-## 5. Data model (Supabase)
+## 5. Data model (SQLite, via the API layer)
 
 **profiles** (a citizen)
 - `id` uuid (= auth.users id), `name` text, `avatar_url` text null, `bio` text
@@ -110,12 +112,12 @@ Enforce in app + RLS: a citizen can't send more Hours than `hours_balance`; on a
 ## 7. Build phases (do in order; verify + commit each)
 
 **Phase 0 — Setup**
-Scaffold/confirm stack, Supabase project, Tailwind + design tokens, base layout, fonts.
+Scaffold/confirm stack, SQLite + API layer, Tailwind + design tokens, base layout, fonts.
 ✅ App runs; a themed home route renders with correct colors/fonts.
 
 **Phase 1 — Auth + schema**
-Supabase email auth; create all tables + RLS; supabase client in `/lib`.
-✅ A user can sign up/in; a `profiles` row is created; RLS prevents reading others' private fields.
+Email/password auth via the API (JWT); create all tables; API/service layer enforces access rules.
+✅ A user can sign up/in; a `profiles` row is created; the API prevents reading others' private fields.
 
 **Phase 2 — Onboarding / create profile**
 Multi-step, one question per screen, Explorer/plain voice ("What gift do you bring to the Village?"): name, photo, bio, primary lens + up to 2 threads, offers, seeks, location, reach. On finish set `hours_balance = 3`.
@@ -123,7 +125,7 @@ Multi-step, one question per screen, Explorer/plain voice ("What gift do you bri
 
 **Phase 3 — Directory (home)**
 Grid of citizen cards (avatar, name, primary lens tag + threads, top offer, Hours contributed). Filters: four lenses, offer/seek toggle, local/global; text search.
-✅ Citizens are browsable and filter/search works against Supabase.
+✅ Citizens are browsable and filter/search works against the API/SQLite.
 
 **Phase 4 — Citizen profile**
 Full lenses, bio, offers/seeks, standing (Hours given/received/contributed — no stars), Connect + Send Hours buttons.
@@ -173,7 +175,7 @@ Ann (People, breathwork, seeking a website, 3 Hours) filters Directory by **Pros
 ---
 
 ## 11. Env / secrets (use a .env, never commit)
-`SUPABASE_URL`, `SUPABASE_ANON_KEY`, (Phase 8) `MONAD_TESTNET_RPC`, `HOURS_CONTRACT_ADDRESS`, deployer key handled by a Foundry keystore — never in the repo.
+`JWT_SECRET` (API auth), SQLite lives as a local file (no connection URL needed for dev), (Phase 8 / when going direct) `MONAD_TESTNET_RPC`, `HOURS_CONTRACT_ADDRESS`; deployer key handled by a Foundry keystore — never in the repo.
 
 ---
 

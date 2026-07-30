@@ -115,7 +115,26 @@ CREATE TABLE IF NOT EXISTS board_posts (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Phase 7 stub (PRD section 4/7): a draft formal exchange between two
+-- members, captured so the flow and fee field exist ahead of real payment
+-- processing and the on-chain Agreement Builder. No fee computation or
+-- payment happens yet — `fee` and `onchain_tx` are just reserved columns.
+CREATE TABLE IF NOT EXISTS agreements (
+  id TEXT PRIMARY KEY,
+  party_a TEXT NOT NULL REFERENCES profiles(id),
+  party_b TEXT NOT NULL REFERENCES profiles(id),
+  a_provides TEXT NOT NULL,
+  b_provides TEXT NOT NULL,
+  money_amount REAL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'signed', 'complete')),
+  fee REAL,
+  onchain_tx TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_offers_profile ON offers(profile_id);
+CREATE INDEX IF NOT EXISTS idx_agreements_party_a ON agreements(party_a);
+CREATE INDEX IF NOT EXISTS idx_agreements_party_b ON agreements(party_b);
 CREATE INDEX IF NOT EXISTS idx_board_posts_kind ON board_posts(kind);
 CREATE INDEX IF NOT EXISTS idx_comments_subject_profile ON comments(subject_profile);
 CREATE INDEX IF NOT EXISTS idx_connections_from_profile ON connections(from_profile);

@@ -159,6 +159,28 @@ export interface TopContributor {
 /** The id of the shared community account that "Donate to the Community Pot" sends Hours to. */
 export const COMMUNITY_POT_PROFILE_ID = "community-pot";
 
+/** Lifecycle of a money/formal exchange between two members (PRD section 7 stub). */
+export type AgreementStatus = "draft" | "signed" | "complete";
+
+/**
+ * A draft (or later, signed/complete) formal exchange between two members —
+ * the money rail alongside Hours. Real payment processing and the on-chain
+ * contract are out of scope for now (PRD section 7); this just captures the
+ * flow and reserves the `fee` / `onchain_tx` fields for later.
+ */
+export interface Agreement {
+  id: string;
+  party_a: string;
+  party_b: string;
+  a_provides: string;
+  b_provides: string;
+  money_amount: number | null;
+  status: AgreementStatus;
+  fee: number | null;
+  onchain_tx: string | null;
+  created_at: string;
+}
+
 /**
  * A member as shown in the Directory grid (PRD section 5.2): their
  * profile plus their offers (so the card can show "their top offer in

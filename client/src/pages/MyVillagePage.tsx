@@ -34,14 +34,17 @@ export function MyVillagePage(): JSX.Element {
       .catch((err) => setError(err instanceof ApiError ? err.message : "Couldn't load your history"));
   }
 
-  useEffect(() => {
-    loadTransactions();
-
+  function loadAgreements(): void {
     listAgreements()
       .then(setAgreements)
       .catch((err) =>
         setAgreementsError(err instanceof ApiError ? err.message : "Couldn't load your agreements"),
       );
+  }
+
+  useEffect(() => {
+    loadTransactions();
+    loadAgreements();
 
     // Transactions only store profile ids; the Directory listing gives us
     // every member's name in one request so history rows can show names.
@@ -133,7 +136,14 @@ export function MyVillagePage(): JSX.Element {
       <div>
         <h2 className="mb-3 font-heading text-xl text-ink">Agreements</h2>
         {agreementsError && <p className="text-sm text-red-700">{agreementsError}</p>}
-        {agreements && <AgreementList agreements={agreements} myProfileId={profile.id} nameById={nameById} />}
+        {agreements && (
+          <AgreementList
+            agreements={agreements}
+            myProfileId={profile.id}
+            nameById={nameById}
+            onChange={loadAgreements}
+          />
+        )}
       </div>
 
       <MemberComments comments={profile.comments} currentProfileId={profile.id} onChange={refreshProfile} />

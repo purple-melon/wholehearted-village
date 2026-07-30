@@ -115,10 +115,11 @@ CREATE TABLE IF NOT EXISTS board_posts (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Phase 7 stub (PRD section 4/7): a draft formal exchange between two
--- members, captured so the flow and fee field exist ahead of real payment
--- processing and the on-chain Agreement Builder. No fee computation or
--- payment happens yet — `fee` and `onchain_tx` are just reserved columns.
+-- Phase 7 (PRD section 4/7): a formal exchange between two members —
+-- bigger than a simple Hours send (time, in-kind, or money). A proposes,
+-- B accepts (signs) or declines; once fulfilled either party marks it
+-- complete. No fee computation or payment processing yet — `fee` and
+-- `onchain_tx` are reserved columns, set to null until that's built.
 CREATE TABLE IF NOT EXISTS agreements (
   id TEXT PRIMARY KEY,
   party_a TEXT NOT NULL REFERENCES profiles(id),
@@ -126,7 +127,8 @@ CREATE TABLE IF NOT EXISTS agreements (
   a_provides TEXT NOT NULL,
   b_provides TEXT NOT NULL,
   money_amount REAL,
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'signed', 'complete')),
+  term TEXT,
+  status TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed', 'signed', 'declined', 'complete')),
   fee REAL,
   onchain_tx TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))

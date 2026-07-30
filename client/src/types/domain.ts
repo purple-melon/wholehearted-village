@@ -73,9 +73,10 @@ export interface Connection {
   created_at: string;
 }
 
-export type AgreementStatus = "draft" | "signed" | "complete";
+/** A proposes -> B accepts (signed) or declines -> either party marks it complete. */
+export type AgreementStatus = "proposed" | "signed" | "declined" | "complete";
 
-/** A draft (or later, signed/complete) money/formal exchange between two members (PRD section 7 stub). */
+/** A formal exchange between two members — the money rail alongside Hours (PRD section 7). */
 export interface Agreement {
   id: string;
   party_a: string;
@@ -83,6 +84,7 @@ export interface Agreement {
   a_provides: string;
   b_provides: string;
   money_amount: number | null;
+  term: string | null;
   status: AgreementStatus;
   fee: number | null;
   onchain_tx: string | null;

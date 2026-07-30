@@ -37,6 +37,19 @@ function ensureColumn(table: string, column: string, columnDefinition: string): 
 
 /** Applies schema.sql, then any additive column migrations. Safe to call on every boot. */
 export function runMigrations(): void {
+  // One-off rebuild: the agreements table's `status` CHECK constraint
+  // changed shape (draft/signed/complete -> proposed/signed/declined/
+  // complete) when the accept/decline/complete lifecycle was added.
+  // SQLite can't ALTER a CHECK constraint in place, and `term` is a good
+  // proxy for "still on the old shape" — drop and let schema.sql below
+  // recreate it fresh. Only ever touches a pre-lifecycle dev table.
+  const existingAgreementColumns = db.prepare("PRAGMA table_info(agreements)").all() as ColumnInfo[];
+  const isPreLifecycleTable =
+    existingAgreementColumns.length > 0 && !existingAgreementColumns.some((c) => c.name === "term");
+  if (isPreLifecycleTable) {
+    db.exec("DROP TABLE agreements");
+  }
+
   const schemaPath = path.join(currentDir, "schema.sql");
   const schemaSql = fs.readFileSync(schemaPath, "utf-8");
   db.exec(schemaSql);

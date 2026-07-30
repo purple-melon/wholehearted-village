@@ -14,14 +14,15 @@ interface AgreementModalProps {
 }
 
 /**
- * PRD section 7 stub: "Create an agreement" → a_provides/b_provides/optional
- * money_amount, saved as a draft. No real payment or on-chain contract yet —
- * this only captures the flow.
+ * PRD section 7: "Create an agreement" → what each side provides, optional
+ * money amount and term, sent to the other member as a proposal they can
+ * accept (sign) or decline. No real payment or on-chain contract yet.
  */
 export function AgreementModal({ memberName, memberId, onClose, onCreated }: AgreementModalProps): JSX.Element {
   const [aProvides, setAProvides] = useState("");
   const [bProvides, setBProvides] = useState("");
   const [moneyAmount, setMoneyAmount] = useState("");
+  const [term, setTerm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedAgreement, setConfirmedAgreement] = useState<Agreement | null>(null);
@@ -35,7 +36,13 @@ export function AgreementModal({ memberName, memberId, onClose, onCreated }: Agr
     setIsSubmitting(true);
     try {
       const amount = moneyAmount.trim() ? Number(moneyAmount) : null;
-      const agreement = await createAgreement(memberId, aProvides, bProvides, amount);
+      const agreement = await createAgreement(
+        memberId,
+        aProvides,
+        bProvides,
+        amount,
+        term.trim() || null,
+      );
       setConfirmedAgreement(agreement);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't create that agreement");
@@ -46,7 +53,7 @@ export function AgreementModal({ memberName, memberId, onClose, onCreated }: Agr
 
   if (confirmedAgreement) {
     return (
-      <Modal title="Agreement drafted" onClose={() => onCreated(confirmedAgreement)}>
+      <Modal title="Agreement proposed" onClose={() => onCreated(confirmedAgreement)}>
         <div className="space-y-3 text-sm">
           <p className="text-ink">
             You provide: <span className="font-medium">{confirmedAgreement.a_provides}</span>
@@ -59,7 +66,15 @@ export function AgreementModal({ memberName, memberId, onClose, onCreated }: Agr
               Money: <span className="font-medium">${confirmedAgreement.money_amount}</span>
             </p>
           )}
-          <p className="text-ink-muted">Status: {confirmedAgreement.status}</p>
+          {confirmedAgreement.term && (
+            <p className="text-ink">
+              Term: <span className="font-medium">{confirmedAgreement.term}</span>
+            </p>
+          )}
+          <p className="text-ink-muted">
+            Sent to {memberName} to accept or decline — you'll see it update in your Agreements list on My
+            Village.
+          </p>
           <Button onClick={() => onCreated(confirmedAgreement)} className="mt-2 w-full">
             Done
           </Button>
@@ -95,11 +110,17 @@ export function AgreementModal({ memberName, memberId, onClose, onCreated }: Agr
           value={moneyAmount}
           onChange={(e) => setMoneyAmount(e.target.value)}
         />
+        <TextInput
+          label="Term (optional)"
+          placeholder="e.g. Within 4 weeks"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+        />
 
         {error && <p className="text-sm text-red-700">{error}</p>}
 
         <Button onClick={handleSubmit} disabled={!isValid || isSubmitting} className="w-full">
-          Save as draft
+          Send proposal
         </Button>
       </div>
     </Modal>

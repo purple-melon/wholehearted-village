@@ -73,6 +73,22 @@ export interface Connection {
   created_at: string;
 }
 
+export type AgreementStatus = "draft" | "signed" | "complete";
+
+/** A draft (or later, signed/complete) money/formal exchange between two members (PRD section 7 stub). */
+export interface Agreement {
+  id: string;
+  party_a: string;
+  party_b: string;
+  a_provides: string;
+  b_provides: string;
+  money_amount: number | null;
+  status: AgreementStatus;
+  fee: number | null;
+  onchain_tx: string | null;
+  created_at: string;
+}
+
 export interface Transaction {
   id: string;
   from_profile: string;

@@ -12,6 +12,7 @@ import { SocialLinks } from "../components/profile/SocialLinks";
 import { MemberComments } from "../components/profile/MemberComments";
 import { ConnectModal } from "../components/modals/ConnectModal";
 import { SendHoursModal } from "../components/modals/SendHoursModal";
+import { AgreementModal } from "../components/modals/AgreementModal";
 import type { ProfileWithDetails } from "../types/domain";
 
 /** A single member's profile (PRD 5.3): header, bio, offers/seeking, reputation, Connect + Send Hours. */
@@ -21,7 +22,7 @@ export function MemberProfilePage(): JSX.Element {
 
   const [member, setMember] = useState<ProfileWithDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [activeModal, setActiveModal] = useState<"connect" | "send_hours" | null>(null);
+  const [activeModal, setActiveModal] = useState<"connect" | "send_hours" | "agreement" | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
 
   const loadMember = useCallback(() => {
@@ -82,11 +83,14 @@ export function MemberProfilePage(): JSX.Element {
       {/* Right below Offers/Seeking so it's easy to reach out whether you want
           their help or you're offering to fill something they're seeking. */}
       {!isSelf && (
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={() => setActiveModal("connect")}>
             Connect
           </Button>
           <Button onClick={() => setActiveModal("send_hours")}>Send Hours</Button>
+          <Button variant="secondary" onClick={() => setActiveModal("agreement")}>
+            Create an agreement
+          </Button>
         </div>
       )}
 
@@ -121,6 +125,18 @@ export function MemberProfilePage(): JSX.Element {
             setBanner(`Sent Hours to ${member.name}!`);
             loadMember();
             void refreshProfile();
+          }}
+        />
+      )}
+
+      {activeModal === "agreement" && (
+        <AgreementModal
+          memberName={member.name}
+          memberId={member.id}
+          onClose={() => setActiveModal(null)}
+          onCreated={() => {
+            setActiveModal(null);
+            setBanner(`Agreement drafted with ${member.name}!`);
           }}
         />
       )}

@@ -2,25 +2,29 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { listDirectory } from "../api/profiles";
 import { listTransactions } from "../api/transactions";
+import { listAgreements } from "../api/agreements";
 import { ApiError } from "../api/client";
 import { LensTag } from "../components/ui/LensTag";
 import { Button } from "../components/ui/Button";
 import { Avatar } from "../components/ui/Avatar";
 import { ManageOffersList } from "../components/profile/ManageOffersList";
 import { TransactionHistory } from "../components/profile/TransactionHistory";
+import { AgreementList } from "../components/profile/AgreementList";
 import { MemberComments } from "../components/profile/MemberComments";
 import { SocialLinks } from "../components/profile/SocialLinks";
 import { EditProfileModal } from "../components/modals/EditProfileModal";
 import { LeaveFeedbackModal } from "../components/modals/LeaveFeedbackModal";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain";
-import type { Transaction } from "../types/domain";
+import type { Agreement, Transaction } from "../types/domain";
 
 /** "My Village": the member's own wallet (PRD 5.6) — balance, history, and their lenses/offers at a glance. */
 export function MyVillagePage(): JSX.Element {
   const { profile, refreshProfile } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[] | null>(null);
+  const [agreements, setAgreements] = useState<Agreement[] | null>(null);
   const [nameById, setNameById] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const [agreementsError, setAgreementsError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [feedbackTransaction, setFeedbackTransaction] = useState<Transaction | null>(null);
 
@@ -32,6 +36,12 @@ export function MyVillagePage(): JSX.Element {
 
   useEffect(() => {
     loadTransactions();
+
+    listAgreements()
+      .then(setAgreements)
+      .catch((err) =>
+        setAgreementsError(err instanceof ApiError ? err.message : "Couldn't load your agreements"),
+      );
 
     // Transactions only store profile ids; the Directory listing gives us
     // every member's name in one request so history rows can show names.
@@ -118,6 +128,12 @@ export function MyVillagePage(): JSX.Element {
             onLeaveFeedback={setFeedbackTransaction}
           />
         )}
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-heading text-xl text-ink">Agreements</h2>
+        {agreementsError && <p className="text-sm text-red-700">{agreementsError}</p>}
+        {agreements && <AgreementList agreements={agreements} myProfileId={profile.id} nameById={nameById} />}
       </div>
 
       <MemberComments comments={profile.comments} currentProfileId={profile.id} onChange={refreshProfile} />

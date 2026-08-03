@@ -17,7 +17,7 @@ import { sendHours } from "../services/transaction.service.js";
 import { createMemberWallet, dripGasToNewWallet, isBlockchainEnabled } from "../services/blockchain.service.js";
 import { generateId } from "../utils/ids.js";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain.js";
-import type { BoardPostKind, Lens, OfferKind, Reach } from "../types/domain.js";
+import type { BoardPostKind, Lens, OfferKind, Reach, Value } from "../types/domain.js";
 
 const DEMO_PASSWORD = "village123";
 
@@ -28,6 +28,7 @@ db.exec(`
   DELETE FROM comments;
   DELETE FROM transactions;
   DELETE FROM connections;
+  DELETE FROM agreements;
   DELETE FROM offers;
   DELETE FROM board_posts;
   DELETE FROM profiles;
@@ -43,7 +44,7 @@ db.prepare("INSERT INTO auth_users (id, email, password_hash) VALUES (?, ?, ?)")
   "no-login-possible",
 );
 db.prepare(
-  `INSERT INTO profiles (id, name, bio, primary_lens, thread_lenses, reach, hours_balance)
+  `INSERT INTO profiles (id, name, intention, primary_lens, thread_lenses, reach, hours_balance)
    VALUES (?, ?, ?, ?, ?, ?, 0)`,
 ).run(
   COMMUNITY_POT_PROFILE_ID,
@@ -69,9 +70,10 @@ if (isBlockchainEnabled) {
 interface SeedMemberSpec {
   email: string;
   name: string;
-  bio: string;
+  intention: string;
   primaryLens: Lens;
   threadLenses: Lens[];
+  values: Value[];
   offers: { text: string; kind: OfferKind }[];
   location: string;
   reach: Reach;
@@ -83,9 +85,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "ann@example.com",
     name: "Ann",
-    bio: "Breathwork facilitator helping people come home to their bodies.",
+    intention: "Breathwork facilitator helping people come home to their bodies.",
     primaryLens: "People",
     threadLenses: ["Purpose"],
+    values: ["Healing", "Connection"],
     offers: [
       { text: "Breathwork sessions", kind: "offer" },
       { text: "Help building a website", kind: "seek" },
@@ -97,9 +100,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "maya@example.com",
     name: "Maya",
-    bio: "Facilitates deep listening circles for people moving through grief.",
+    intention: "Facilitates deep listening circles for people moving through grief.",
     primaryLens: "People",
     threadLenses: ["Purpose"],
+    values: ["Healing", "Connection", "Reciprocity"],
     offers: [
       { text: "Deep listening circles", kind: "offer" },
       { text: "Garden tools", kind: "seek" },
@@ -111,9 +115,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "sofia@example.com",
     name: "Sofia",
-    bio: "Permaculture designer turning back yards into food forests.",
+    intention: "Permaculture designer turning back yards into food forests.",
     primaryLens: "Planet",
     threadLenses: ["Prosperity"],
+    values: ["Regeneration", "Creativity"],
     offers: [
       { text: "Permaculture garden consults", kind: "offer" },
       { text: "Video editing help", kind: "seek" },
@@ -125,9 +130,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "kai@example.com",
     name: "Kai",
-    bio: "Organizes beach cleanups and teaches composting to neighborhoods.",
+    intention: "Organizes beach cleanups and teaches composting to neighborhoods.",
     primaryLens: "Planet",
     threadLenses: [],
+    values: ["Regeneration", "Service"],
     offers: [
       { text: "Beach cleanup organizing", kind: "offer" },
       { text: "Composting setup", kind: "offer" },
@@ -140,9 +146,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "leo@example.com",
     name: "Leo",
-    bio: "Web designer who believes small businesses deserve beautiful sites.",
+    intention: "Web designer who believes small businesses deserve beautiful sites.",
     primaryLens: "Prosperity",
     threadLenses: ["People"],
+    values: ["Creativity", "Service", "Sovereignty"],
     offers: [
       { text: "Website design", kind: "offer" },
       { text: "Brand basics", kind: "offer" },
@@ -156,9 +163,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "priya@example.com",
     name: "Priya",
-    bio: "Bookkeeper for small businesses and mutual aid projects.",
+    intention: "Bookkeeper for small businesses and mutual aid projects.",
     primaryLens: "Prosperity",
     threadLenses: [],
+    values: ["Reciprocity", "Service", "Truth"],
     offers: [
       { text: "Bookkeeping for small business", kind: "offer" },
       { text: "Childcare swap", kind: "seek" },
@@ -170,9 +178,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "theo@example.com",
     name: "Theo",
-    bio: "Life coach for people in career transitions.",
+    intention: "Life coach for people in career transitions.",
     primaryLens: "Purpose",
     threadLenses: ["People"],
+    values: ["Growth", "Courage"],
     offers: [
       { text: "Life coaching session", kind: "offer" },
       { text: "Home repair help", kind: "seek" },
@@ -184,9 +193,10 @@ const memberSpecs: SeedMemberSpec[] = [
   {
     email: "nadia@example.com",
     name: "Nadia",
-    bio: "Designs ceremony and ritual for life's thresholds.",
+    intention: "Designs ceremony and ritual for life's thresholds.",
     primaryLens: "Purpose",
     threadLenses: ["Planet"],
+    values: ["Sovereignty", "Play", "Healing"],
     offers: [
       { text: "Ceremony & ritual design", kind: "offer" },
       { text: "Tarot reading", kind: "offer" },
@@ -206,9 +216,10 @@ for (const spec of memberSpecs) {
     id,
     name: spec.name,
     avatar_url: null,
-    bio: spec.bio,
+    intention: spec.intention,
     primary_lens: spec.primaryLens,
     thread_lenses: spec.threadLenses,
+    values: spec.values,
     location: spec.location,
     reach: spec.reach,
   });

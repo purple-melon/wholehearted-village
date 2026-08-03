@@ -16,12 +16,28 @@ export const profilesRouter = Router();
 
 const lensSchema = z.enum(["People", "Planet", "Prosperity", "Purpose"]);
 
+const valueSchema = z.enum([
+  "Truth",
+  "Freedom",
+  "Healing",
+  "Connection",
+  "Reciprocity",
+  "Regeneration",
+  "Creativity",
+  "Sovereignty",
+  "Play",
+  "Service",
+  "Courage",
+  "Growth",
+]);
+
 const createProfileSchema = z.object({
   name: z.string().min(1),
   avatar_url: z.string().url().nullable().optional().default(null),
-  bio: z.string().default(""),
+  intention: z.string().default(""),
   primary_lens: lensSchema,
   thread_lenses: z.array(lensSchema).max(2).default([]),
+  values: z.array(valueSchema).max(5).default([]),
   location: z.string().nullable().optional().default(null),
   reach: z.enum(["local", "global"]).default("local"),
 });

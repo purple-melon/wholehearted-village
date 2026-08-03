@@ -12,6 +12,36 @@ export type Lens = "People" | "Planet" | "Prosperity" | "Purpose";
 
 export const ALL_LENSES: readonly Lens[] = ["People", "Planet", "Prosperity", "Purpose"];
 
+/** What a member cares about — a fixed set a member picks up to 5 from during onboarding. */
+export type Value =
+  | "Truth"
+  | "Freedom"
+  | "Healing"
+  | "Connection"
+  | "Reciprocity"
+  | "Regeneration"
+  | "Creativity"
+  | "Sovereignty"
+  | "Play"
+  | "Service"
+  | "Courage"
+  | "Growth";
+
+export const ALL_VALUES: readonly Value[] = [
+  "Truth",
+  "Freedom",
+  "Healing",
+  "Connection",
+  "Reciprocity",
+  "Regeneration",
+  "Creativity",
+  "Sovereignty",
+  "Play",
+  "Service",
+  "Courage",
+  "Growth",
+];
+
 /** Whether a member is browsing/offering locally or open to global connections. */
 export type Reach = "local" | "global";
 
@@ -41,10 +71,13 @@ export interface Profile {
   /** At most one of avatar_url / avatar_preset is ever set — see schema.sql. Neither set falls back to initials. */
   avatar_url: string | null;
   avatar_preset: AvatarPreset | null;
-  bio: string;
+  /** What brought this member here, and what they're hoping to give or find. */
+  intention: string;
   primary_lens: Lens;
   /** Up to 2 secondary lenses. Stored as JSON in SQLite, exposed as an array here. */
   thread_lenses: Lens[];
+  /** Up to 5 values (see ALL_VALUES). Stored as JSON in SQLite, exposed as an array here. */
+  values: Value[];
   location: string | null;
   reach: Reach;
   /** Optional links a member can add to their profile — all nullable, nothing here is required. */

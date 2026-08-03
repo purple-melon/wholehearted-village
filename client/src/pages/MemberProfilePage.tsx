@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { Avatar } from "../components/ui/Avatar";
 import { LensTag } from "../components/ui/LensTag";
+import { ValueTag } from "../components/ui/ValueTag";
 import { Button } from "../components/ui/Button";
 import { ReputationStats } from "../components/profile/ReputationStats";
 import { OffersList } from "../components/profile/OffersList";
@@ -15,7 +16,7 @@ import { SendHoursModal } from "../components/modals/SendHoursModal";
 import { AgreementModal } from "../components/modals/AgreementModal";
 import type { ProfileWithDetails } from "../types/domain";
 
-/** A single member's profile (PRD 5.3): header, bio, offers/seeking, reputation, Connect + Send Hours. */
+/** A single member's profile (PRD 5.3): header, intention, offers/seeking, reputation, Connect + Send Hours. */
 export function MemberProfilePage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const { profile: myProfile, refreshProfile } = useAuth();
@@ -61,6 +62,13 @@ export function MemberProfilePage(): JSX.Element {
         />
         <div>
           <h1 className="font-heading text-2xl text-ink">{member.name}</h1>
+          {member.values.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {member.values.map((value) => (
+                <ValueTag key={value} value={value} size="small" />
+              ))}
+            </div>
+          )}
           <div className="mt-1 flex flex-wrap gap-1.5">
             <LensTag lens={member.primary_lens} />
             {member.thread_lenses.map((lens) => (
@@ -71,7 +79,9 @@ export function MemberProfilePage(): JSX.Element {
         </div>
       </div>
 
-      {member.bio && <p className="text-ink">{member.bio}</p>}
+      {member.intention && (
+        <p className="font-heading text-xl italic text-ink">&ldquo;{member.intention}&rdquo;</p>
+      )}
 
       <SocialLinks profile={member} />
 

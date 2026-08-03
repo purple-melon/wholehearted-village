@@ -50,6 +50,17 @@ export function runMigrations(): void {
     db.exec("DROP TABLE agreements");
   }
 
+  // One-off rename: `bio` was repurposed into `intention` (what brought
+  // someone to the Village) once the "What I'm here for" onboarding step
+  // replaced the old generic bio prompt. Only ever touches a pre-rename
+  // dev table — schema.sql below already defines `intention` for fresh installs.
+  const existingProfileColumns = db.prepare("PRAGMA table_info(profiles)").all() as ColumnInfo[];
+  const hasBioColumn = existingProfileColumns.some((c) => c.name === "bio");
+  const hasIntentionColumn = existingProfileColumns.some((c) => c.name === "intention");
+  if (hasBioColumn && !hasIntentionColumn) {
+    db.exec("ALTER TABLE profiles RENAME COLUMN bio TO intention");
+  }
+
   const schemaPath = path.join(currentDir, "schema.sql");
   const schemaSql = fs.readFileSync(schemaPath, "utf-8");
   db.exec(schemaSql);
@@ -64,6 +75,9 @@ export function runMigrations(): void {
   ensureColumn("profiles", "instagram_handle", "instagram_handle TEXT");
   ensureColumn("profiles", "youtube_channel", "youtube_channel TEXT");
   ensureColumn("profiles", "whatsapp_phone", "whatsapp_phone TEXT");
+
+  // What a member cares about (see ALL_VALUES in domain.ts) — added alongside the bio->intention rename.
+  ensureColumn("profiles", "core_values", "core_values TEXT NOT NULL DEFAULT '[]'");
 
   // Curated preset avatar — see schema.sql. (ensureColumn can't add the
   // CHECK constraint on an existing table, but the app only ever writes

@@ -5,6 +5,7 @@ import { listTransactions } from "../api/transactions";
 import { listAgreements } from "../api/agreements";
 import { ApiError } from "../api/client";
 import { LensTag } from "../components/ui/LensTag";
+import { ValueTag } from "../components/ui/ValueTag";
 import { Button } from "../components/ui/Button";
 import { Avatar } from "../components/ui/Avatar";
 import { ManageOffersList } from "../components/profile/ManageOffersList";
@@ -73,6 +74,13 @@ export function MyVillagePage(): JSX.Element {
           size="large"
         />
         <h1 className="mt-1 font-heading text-2xl text-ink">{profile.name}</h1>
+        {profile.values.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-1.5">
+            {profile.values.map((value) => (
+              <ValueTag key={value} value={value} size="small" />
+            ))}
+          </div>
+        )}
         {profile.location && <p className="text-sm text-ink-muted">{profile.location}</p>}
       </div>
 
@@ -96,9 +104,9 @@ export function MyVillagePage(): JSX.Element {
         </div>
         <div className="mb-4 rounded-xl border border-border bg-surface p-4">
           <p
-            className={`whitespace-pre-wrap text-sm ${profile.bio ? "text-ink" : "italic text-ink-muted"}`}
+            className={`whitespace-pre-wrap text-sm ${profile.intention ? "text-ink" : "italic text-ink-muted"}`}
           >
-            {profile.bio || "Add a bio to tell the Village what moves you."}
+            {profile.intention || "Add your intention to tell the Village what you're here for."}
           </p>
         </div>
         <SocialLinks profile={profile} className="mb-4" />

@@ -9,14 +9,16 @@ import type {
   Profile,
   ProfileWithDetails,
   Reach,
+  Value,
 } from "../types/domain";
 
 export interface CreateProfileInput {
   name: string;
   avatar_url: string | null;
-  bio: string;
+  intention: string;
   primary_lens: Lens;
   thread_lenses: Lens[];
+  values: Value[];
   location: string | null;
   reach: Reach;
 }

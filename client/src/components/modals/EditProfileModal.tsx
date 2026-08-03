@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
-import { TextInput, TextArea } from "../ui/TextInput";
+import { TextInput } from "../ui/TextInput";
 import { LocationAutocomplete } from "../ui/LocationAutocomplete";
 import { ReachToggle } from "../ui/ReachToggle";
 import { AvatarPicker } from "../ui/AvatarPicker";
 import type { AvatarValue } from "../ui/AvatarPicker";
 import { StepLens } from "../onboarding/StepLens";
+import { StepIntention } from "../onboarding/StepIntention";
 import { updateMyProfile } from "../../api/profiles";
 import { ApiError } from "../../api/client";
 import type { ProfileWithDetails } from "../../types/domain";
@@ -24,7 +25,8 @@ export function EditProfileModal({ profile, onClose }: EditProfileModalProps): J
     avatarUrl: profile.avatar_url,
     avatarPreset: profile.avatar_preset,
   });
-  const [bio, setBio] = useState(profile.bio);
+  const [intention, setIntention] = useState(profile.intention);
+  const [values, setValues] = useState(profile.values);
   const [location, setLocation] = useState(profile.location ?? "");
   const [reach, setReach] = useState(profile.reach);
   const [websiteUrl, setWebsiteUrl] = useState(profile.website_url ?? "");
@@ -44,7 +46,8 @@ export function EditProfileModal({ profile, onClose }: EditProfileModalProps): J
         name: name.trim(),
         avatar_url: avatar.avatarUrl?.trim() || null,
         avatar_preset: avatar.avatarPreset,
-        bio: bio.trim(),
+        intention: intention.trim(),
+        values,
         location: location.trim() || null,
         reach,
         website_url: websiteUrl.trim() || null,
@@ -67,7 +70,12 @@ export function EditProfileModal({ profile, onClose }: EditProfileModalProps): J
       <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
         <AvatarPicker name={name} primaryLens={primaryLens} value={avatar} onChange={setAvatar} />
         <TextInput label="Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <TextArea label="Bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
+        <StepIntention
+          intention={intention}
+          values={values}
+          onIntentionChange={setIntention}
+          onValuesChange={setValues}
+        />
         <LocationAutocomplete label="Location" value={location} onChange={setLocation} />
         <ReachToggle reach={reach} onReachChange={setReach} />
         <StepLens

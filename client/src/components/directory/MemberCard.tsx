@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { Avatar } from "../ui/Avatar";
 import { LensTag } from "../ui/LensTag";
+import { ValueTag } from "../ui/ValueTag";
 import type { DirectoryMember } from "../../types/domain";
+
+const MAX_CARD_VALUES = 3;
 
 /** One card in the Directory grid (PRD 5.2): avatar, lens tags, top offer, Hours contributed. */
 export function MemberCard({ member }: { member: DirectoryMember }): JSX.Element {
@@ -29,6 +32,18 @@ export function MemberCard({ member }: { member: DirectoryMember }): JSX.Element
           </div>
         </div>
       </div>
+
+      {member.values.length > 0 ? (
+        <div className="mt-3 flex flex-wrap gap-1">
+          {member.values.slice(0, MAX_CARD_VALUES).map((value) => (
+            <ValueTag key={value} value={value} size="small" />
+          ))}
+        </div>
+      ) : (
+        member.intention && (
+          <p className="mt-3 truncate text-sm italic text-ink-muted">{member.intention}</p>
+        )
+      )}
 
       {topOffer && <p className="mt-3 truncate text-sm text-ink">{topOffer.text}</p>}
 

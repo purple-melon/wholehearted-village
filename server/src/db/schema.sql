@@ -23,10 +23,15 @@ CREATE TABLE IF NOT EXISTS profiles (
   -- initials (see client/src/components/ui/Avatar.tsx).
   avatar_url TEXT,
   avatar_preset TEXT CHECK (avatar_preset IS NULL OR avatar_preset IN ('sprout', 'sun', 'butterfly', 'wave', 'star')),
-  bio TEXT NOT NULL DEFAULT '',
+  -- What brought this member here, and what they're hoping to give or find (PRD 5.1's bio step, repurposed).
+  intention TEXT NOT NULL DEFAULT '',
   primary_lens TEXT NOT NULL CHECK (primary_lens IN ('People', 'Planet', 'Prosperity', 'Purpose')),
   -- JSON-encoded array of up to 2 secondary lenses, e.g. '["Planet","Purpose"]'.
   thread_lenses TEXT NOT NULL DEFAULT '[]',
+  -- JSON-encoded array of up to 5 values (see ALL_VALUES in domain.ts), e.g.
+  -- '["Healing","Connection"]'. Named core_values (not `values`) to avoid
+  -- colliding with the SQL keyword.
+  core_values TEXT NOT NULL DEFAULT '[]',
   location TEXT,
   reach TEXT NOT NULL DEFAULT 'local' CHECK (reach IN ('local', 'global')),
   -- Optional links a member can add to their profile. All nullable —

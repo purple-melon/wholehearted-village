@@ -17,6 +17,21 @@ export type ConnectionStatus = "pending" | "accepted" | "declined";
 
 export type MembershipContribution = "money" | "service_hours";
 
+/** What a member cares about — a fixed set a member picks up to 5 from during onboarding. */
+export type Value =
+  | "Truth"
+  | "Freedom"
+  | "Healing"
+  | "Connection"
+  | "Reciprocity"
+  | "Regeneration"
+  | "Creativity"
+  | "Sovereignty"
+  | "Play"
+  | "Service"
+  | "Courage"
+  | "Growth";
+
 /** A curated set of friendly emoji avatars, for members who'd rather not link a photo. */
 export type AvatarPreset = "sprout" | "sun" | "butterfly" | "wave" | "star";
 
@@ -32,9 +47,12 @@ export interface Profile {
   /** At most one of avatar_url / avatar_preset is ever set. Neither set falls back to initials. */
   avatar_url: string | null;
   avatar_preset: AvatarPreset | null;
-  bio: string;
+  /** What brought this member here, and what they're hoping to give or find. */
+  intention: string;
   primary_lens: Lens;
   thread_lenses: Lens[];
+  /** Up to 5 values (see ALL_VALUES in lib/values.ts). */
+  values: Value[];
   location: string | null;
   reach: Reach;
   website_url: string | null;

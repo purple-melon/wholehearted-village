@@ -4,22 +4,23 @@ import { listOffersForProfile } from "./offer.service.js";
 import { getReputationStats } from "./transaction.service.js";
 import { createMemberWallet, fundNewMemberWallet, isBlockchainEnabled } from "./blockchain.service.js";
 import { COMMUNITY_POT_PROFILE_ID } from "../types/domain.js";
-import type { AvatarPreset, DirectoryMember, Lens, OfferKind, Profile, Reach } from "../types/domain.js";
+import type { AvatarPreset, DirectoryMember, Lens, OfferKind, Profile, Reach, Value } from "../types/domain.js";
 
 /**
- * Raw shape of a `profiles` row as SQLite returns it: `thread_lenses` is
- * still a JSON string, and `wallet_private_key` must never leak into a
- * `Profile` (see mapRowToProfile) — it's read directly by name only where
- * it's actually needed (getWalletPrivateKey below).
+ * Raw shape of a `profiles` row as SQLite returns it: `thread_lenses` and
+ * `core_values` are still JSON strings, and `wallet_private_key` must
+ * never leak into a `Profile` (see mapRowToProfile) — it's read directly
+ * by name only where it's actually needed (getWalletPrivateKey below).
  */
 interface ProfileRow {
   id: string;
   name: string;
   avatar_url: string | null;
   avatar_preset: AvatarPreset | null;
-  bio: string;
+  intention: string;
   primary_lens: Lens;
   thread_lenses: string;
+  core_values: string;
   location: string | null;
   reach: Reach;
   website_url: string | null;
@@ -36,10 +37,11 @@ interface ProfileRow {
 function mapRowToProfile(row: ProfileRow): Profile {
   // Deliberately destructured out and discarded — never spread into the
   // returned Profile, which is what the API sends to clients.
-  const { wallet_private_key: _walletPrivateKey, thread_lenses, ...publicFields } = row;
+  const { wallet_private_key: _walletPrivateKey, thread_lenses, core_values, ...publicFields } = row;
   return {
     ...publicFields,
     thread_lenses: JSON.parse(thread_lenses) as Lens[],
+    values: JSON.parse(core_values) as Value[],
   };
 }
 
@@ -47,9 +49,10 @@ export interface CreateProfileInput {
   id: string;
   name: string;
   avatar_url: string | null;
-  bio: string;
+  intention: string;
   primary_lens: Lens;
   thread_lenses: Lens[];
+  values: Value[];
   location: string | null;
   reach: Reach;
 }
@@ -66,6 +69,9 @@ export interface CreateProfileInput {
 export async function createProfile(input: CreateProfileInput): Promise<Profile> {
   if (input.thread_lenses.length > 2) {
     throw new ValidationError("You can pick up to 2 thread lenses");
+  }
+  if (input.values.length > 5) {
+    throw new ValidationError("You can pick up to 5 values");
   }
   if (!input.name.trim()) {
     throw new ValidationError("Name is required");
@@ -86,16 +92,17 @@ export async function createProfile(input: CreateProfileInput): Promise<Profile>
     id: input.id,
     name: input.name.trim(),
     avatar_url: input.avatar_url,
-    bio: input.bio.trim(),
+    intention: input.intention.trim(),
     primary_lens: input.primary_lens,
     thread_lenses: JSON.stringify(input.thread_lenses),
+    core_values: JSON.stringify(input.values),
     location: input.location,
     reach: input.reach,
   };
 
   db.prepare(
-    `INSERT INTO profiles (id, name, avatar_url, bio, primary_lens, thread_lenses, location, reach)
-     VALUES (@id, @name, @avatar_url, @bio, @primary_lens, @thread_lenses, @location, @reach)`,
+    `INSERT INTO profiles (id, name, avatar_url, intention, primary_lens, thread_lenses, core_values, location, reach)
+     VALUES (@id, @name, @avatar_url, @intention, @primary_lens, @thread_lenses, @core_values, @location, @reach)`,
   ).run(row);
 
   const profile = getProfileById(input.id);
@@ -130,9 +137,10 @@ export interface UpdateProfileInput {
   name?: string;
   avatar_url?: string | null;
   avatar_preset?: AvatarPreset | null;
-  bio?: string;
+  intention?: string;
   primary_lens?: Lens;
   thread_lenses?: Lens[];
+  values?: Value[];
   location?: string | null;
   reach?: Reach;
   website_url?: string | null;
@@ -146,9 +154,10 @@ const UPDATABLE_FIELDS = [
   "name",
   "avatar_url",
   "avatar_preset",
-  "bio",
+  "intention",
   "primary_lens",
   "thread_lenses",
+  "values",
   "location",
   "reach",
   "website_url",
@@ -158,10 +167,18 @@ const UPDATABLE_FIELDS = [
   "membership_contribution",
 ] as const satisfies readonly (keyof UpdateProfileInput)[];
 
+/** `values` is the JS/API field name; the DB column is `core_values` (see schema.sql). */
+const COLUMN_OVERRIDES: Partial<Record<(typeof UPDATABLE_FIELDS)[number], string>> = {
+  values: "core_values",
+};
+
 /** Applies a partial update to a profile (used by "Edit profile" from My Village). */
 export function updateProfile(id: string, patch: UpdateProfileInput): Profile {
   if (patch.thread_lenses && patch.thread_lenses.length > 2) {
     throw new ValidationError("You can pick up to 2 thread lenses");
+  }
+  if (patch.values && patch.values.length > 5) {
+    throw new ValidationError("You can pick up to 5 values");
   }
 
   const fieldsToUpdate = UPDATABLE_FIELDS.filter((field) => patch[field] !== undefined);
@@ -169,14 +186,16 @@ export function updateProfile(id: string, patch: UpdateProfileInput): Profile {
     return getProfileById(id);
   }
 
-  const setClause = fieldsToUpdate.map((field) => `${field} = @${field}`).join(", ");
-  const values: Record<string, unknown> = { id };
+  const setClause = fieldsToUpdate
+    .map((field) => `${COLUMN_OVERRIDES[field] ?? field} = @${field}`)
+    .join(", ");
+  const params: Record<string, unknown> = { id };
   for (const field of fieldsToUpdate) {
     const value = patch[field];
-    values[field] = field === "thread_lenses" ? JSON.stringify(value) : value;
+    params[field] = field === "thread_lenses" || field === "values" ? JSON.stringify(value) : value;
   }
 
-  db.prepare(`UPDATE profiles SET ${setClause} WHERE id = @id`).run(values);
+  db.prepare(`UPDATE profiles SET ${setClause} WHERE id = @id`).run(params);
   return getProfileById(id);
 }
 
@@ -186,7 +205,7 @@ export interface DirectoryFilters {
   /** Filter to members who have at least one listing of this kind (offer or seek). */
   kind?: OfferKind;
   reach?: Reach;
-  /** Case-insensitive search across name, bio, and offer/seek text. */
+  /** Case-insensitive search across name, intention, and offer/seek text. */
   search?: string;
 }
 
@@ -220,7 +239,7 @@ export function listProfiles(filters: DirectoryFilters): DirectoryMember[] {
 
   if (filters.search) {
     conditions.push(
-      `(name LIKE @searchLike OR bio LIKE @searchLike
+      `(name LIKE @searchLike OR intention LIKE @searchLike
         OR id IN (SELECT profile_id FROM offers WHERE text LIKE @searchLike))`,
     );
     params.searchLike = `%${filters.search}%`;

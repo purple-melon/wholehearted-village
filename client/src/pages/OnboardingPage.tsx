@@ -4,22 +4,23 @@ import * as profilesApi from "../api/profiles";
 import { ApiError } from "../api/client";
 import { Button } from "../components/ui/Button";
 import { StepName } from "../components/onboarding/StepName";
-import { StepBio } from "../components/onboarding/StepBio";
+import { StepIntention } from "../components/onboarding/StepIntention";
 import { StepLens } from "../components/onboarding/StepLens";
 import { StepOffers } from "../components/onboarding/StepOffers";
 import type { PendingOffer } from "../components/onboarding/StepOffers";
 import { StepLocation } from "../components/onboarding/StepLocation";
 import { WelcomeScreen } from "../components/onboarding/WelcomeScreen";
-import type { Lens, Reach } from "../types/domain";
+import type { Lens, Reach, Value } from "../types/domain";
 
 const INPUT_STEP_COUNT = 5;
 
 interface OnboardingForm {
   name: string;
   avatarUrl: string;
-  bio: string;
+  intention: string;
   primaryLens: Lens | null;
   threadLenses: Lens[];
+  values: Value[];
   offers: PendingOffer[];
   location: string;
   reach: Reach;
@@ -28,9 +29,10 @@ interface OnboardingForm {
 const EMPTY_FORM: OnboardingForm = {
   name: "",
   avatarUrl: "",
-  bio: "",
+  intention: "",
   primaryLens: null,
   threadLenses: [],
+  values: [],
   offers: [],
   location: "",
   reach: "local",
@@ -69,9 +71,10 @@ export function OnboardingPage(): JSX.Element {
       await completeOnboarding({
         name: form.name.trim(),
         avatar_url: form.avatarUrl.trim() || null,
-        bio: form.bio.trim(),
+        intention: form.intention.trim(),
         primary_lens: form.primaryLens,
         thread_lenses: form.threadLenses,
+        values: form.values,
         location: form.location.trim() || null,
         reach: form.reach,
       });
@@ -127,7 +130,12 @@ export function OnboardingPage(): JSX.Element {
           />
         )}
         {step === 1 && (
-          <StepBio bio={form.bio} onBioChange={(bio) => setForm({ ...form, bio })} />
+          <StepIntention
+            intention={form.intention}
+            values={form.values}
+            onIntentionChange={(intention) => setForm({ ...form, intention })}
+            onValuesChange={(values) => setForm({ ...form, values })}
+          />
         )}
         {step === 2 && (
           <StepLens

@@ -19,8 +19,9 @@ export function NavBar(): JSX.Element {
   return (
     <header className="border-b border-border bg-canvas">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <NavLink to="/directory" className="font-heading text-lg text-ink">
-          WholeHearted Village Community Exchange
+        <NavLink to="/directory" className="flex items-baseline gap-2">
+          <span className="font-heading text-lg text-ink">WholeHearted Village</span>
+          <span className="text-sm font-light lowercase text-ink-muted">directory + exchange</span>
         </NavLink>
 
         <nav className="flex items-center gap-6">

@@ -37,6 +37,10 @@ export function DirectoryPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
+      <p className="font-bold text-ink">
+        Find your people. Give what you can. Receive what you need. Be rewarded for your contribution.
+      </p>
+
       <MessageBoard />
 
       <DirectoryFilterBar filters={filters} onFiltersChange={setFilters} />

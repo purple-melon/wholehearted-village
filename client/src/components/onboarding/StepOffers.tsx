@@ -93,10 +93,15 @@ function OfferListEditor({
 export function StepOffers({ offers, onOffersChange }: StepOffersProps): JSX.Element {
   return (
     <div className="space-y-6">
-      <h2 className="font-heading text-2xl text-ink">What do you bring, and what do you need?</h2>
+      <div>
+        <h2 className="font-heading text-2xl text-ink">What do you bring, and what do you need?</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          (Don't be shy 🌱 — your gifts count, and so does what you need.)
+        </p>
+      </div>
       <OfferListEditor
         kind="offer"
-        title="What can you offer or contribute to your fellow village citizens?"
+        title="What can you offer or contribute to the village?"
         inputLabel="Add an offer"
         placeholder="e.g. Breathwork sessions"
         offers={offers}

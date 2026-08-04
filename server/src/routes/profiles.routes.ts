@@ -11,8 +11,11 @@ import {
 import { addOffer, deleteOffer, listOffersForProfile } from "../services/offer.service.js";
 import { getReputationStats } from "../services/transaction.service.js";
 import { listCommentsForProfile } from "../services/comment.service.js";
+import { getSuggestedMatches } from "../services/matching.service.js";
 
 export const profilesRouter = Router();
+
+const SUGGESTED_MATCHES_LIMIT = 5;
 
 const lensSchema = z.enum(["People", "Planet", "Prosperity", "Purpose"]);
 
@@ -111,6 +114,14 @@ profilesRouter.get(
       stats: getReputationStats(profile.id),
       comments: listCommentsForProfile(profile.id),
     });
+  }),
+);
+
+/** "People you might connect with" on the Directory homepage — see matching.service.ts. */
+profilesRouter.get(
+  "/me/matches",
+  asyncHandler(async (req, res) => {
+    res.json(getSuggestedMatches(req.currentUserId!, SUGGESTED_MATCHES_LIMIT));
   }),
 );
 

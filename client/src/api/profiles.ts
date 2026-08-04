@@ -9,6 +9,7 @@ import type {
   Profile,
   ProfileWithDetails,
   Reach,
+  SuggestedMatch,
   Value,
 } from "../types/domain";
 
@@ -49,6 +50,11 @@ export function listDirectory(filters: DirectoryFilters): Promise<DirectoryMembe
 
 export function getMyProfile(): Promise<ProfileWithDetails> {
   return apiFetch<ProfileWithDetails>("/profiles/me");
+}
+
+/** "People you might connect with" on the Directory homepage. */
+export function getSuggestedMatches(): Promise<SuggestedMatch[]> {
+  return apiFetch<SuggestedMatch[]>("/profiles/me/matches");
 }
 
 export function getProfile(id: string): Promise<ProfileWithDetails> {

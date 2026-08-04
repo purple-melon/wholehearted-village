@@ -236,6 +236,23 @@ export interface DirectoryMember extends Profile {
 }
 
 /**
+ * One row in the Directory homepage's "Suggested Connections" — a
+ * lightweight heuristic match (shared values, shared lens, offer/seek
+ * keyword overlap; see matching.service.ts) with short human-readable
+ * reasons for why they were surfaced.
+ */
+export interface SuggestedMatch {
+  id: string;
+  name: string;
+  avatar_url: string | null;
+  avatar_preset: AvatarPreset | null;
+  primary_lens: Lens;
+  thread_lenses: Lens[];
+  values: Value[];
+  reasons: string[];
+}
+
+/**
  * The three reputation numbers shown on a member profile (PRD section
  * 5.3). Deliberately no star rating anywhere — reputation here is
  * contribution only. Note the direction: per PRD section 1, "when

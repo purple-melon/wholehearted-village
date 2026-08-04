@@ -152,6 +152,18 @@ export interface DirectoryMember extends Profile {
   hours_contributed: number;
 }
 
+/** One row in the Directory homepage's "Suggested Connections" — see server/src/services/matching.service.ts. */
+export interface SuggestedMatch {
+  id: string;
+  name: string;
+  avatar_url: string | null;
+  avatar_preset: AvatarPreset | null;
+  primary_lens: Lens;
+  thread_lenses: Lens[];
+  values: Value[];
+  reasons: string[];
+}
+
 export interface ReputationStats {
   hours_given: number;
   hours_received: number;

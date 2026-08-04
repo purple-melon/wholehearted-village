@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { listDirectory } from "../api/profiles";
 import { ApiError } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import { DirectoryFilterBar } from "../components/directory/DirectoryFilterBar";
 import type { DirectoryFilterState } from "../components/directory/DirectoryFilterBar";
 import { MemberCard } from "../components/directory/MemberCard";
 import { MessageBoard } from "../components/messageboard/MessageBoard";
+import { SuggestedMatches } from "../components/messageboard/SuggestedMatches";
 import type { DirectoryMember } from "../types/domain";
 
 const EMPTY_FILTERS: DirectoryFilterState = { lens: null, kind: null, reach: null, search: "" };
@@ -12,6 +14,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 /** The home screen (PRD 5.2) — "the heart of the app." */
 export function DirectoryPage(): JSX.Element {
+  const { profile } = useAuth();
   const [filters, setFilters] = useState<DirectoryFilterState>(EMPTY_FILTERS);
   const [members, setMembers] = useState<DirectoryMember[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,11 +40,13 @@ export function DirectoryPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <p className="font-bold text-ink">
-        Find your people. Give what you can. Receive what you need. Be rewarded for your contribution.
-      </p>
+      {profile && (
+        <p className="font-heading text-xl text-ink">Hello, {profile.name}! Welcome to the Village.</p>
+      )}
 
       <MessageBoard />
+
+      <SuggestedMatches />
 
       <DirectoryFilterBar filters={filters} onFiltersChange={setFilters} />
 

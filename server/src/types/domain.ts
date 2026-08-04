@@ -15,7 +15,9 @@ export const ALL_LENSES: readonly Lens[] = ["People", "Planet", "Prosperity", "P
 /** What a member cares about — a fixed set a member picks up to 5 from during onboarding. */
 export type Value =
   | "Truth"
+  | "Trust"
   | "Freedom"
+  | "Abundance"
   | "Healing"
   | "Connection"
   | "Reciprocity"
@@ -29,7 +31,9 @@ export type Value =
 
 export const ALL_VALUES: readonly Value[] = [
   "Truth",
+  "Trust",
   "Freedom",
+  "Abundance",
   "Healing",
   "Connection",
   "Reciprocity",

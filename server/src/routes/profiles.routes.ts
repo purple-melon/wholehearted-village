@@ -18,7 +18,9 @@ const lensSchema = z.enum(["People", "Planet", "Prosperity", "Purpose"]);
 
 const valueSchema = z.enum([
   "Truth",
+  "Trust",
   "Freedom",
+  "Abundance",
   "Healing",
   "Connection",
   "Reciprocity",

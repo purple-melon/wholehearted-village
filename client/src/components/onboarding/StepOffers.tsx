@@ -96,7 +96,7 @@ export function StepOffers({ offers, onOffersChange }: StepOffersProps): JSX.Ele
       <h2 className="font-heading text-2xl text-ink">What do you bring, and what do you need?</h2>
       <OfferListEditor
         kind="offer"
-        title="What do you offer?"
+        title="What can you offer or contribute to your fellow village citizens?"
         inputLabel="Add an offer"
         placeholder="e.g. Breathwork sessions"
         offers={offers}
@@ -104,7 +104,7 @@ export function StepOffers({ offers, onOffersChange }: StepOffersProps): JSX.Ele
       />
       <OfferListEditor
         kind="seek"
-        title="What are you seeking?"
+        title="What are you seeking help with or need?"
         inputLabel="Add a seek"
         placeholder="e.g. Help building a website"
         offers={offers}

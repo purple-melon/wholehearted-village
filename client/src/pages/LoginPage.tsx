@@ -36,10 +36,8 @@ export function LoginPage(): JSX.Element {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-surface p-8">
-        <h1 className="mb-1 flex items-baseline gap-2 font-heading text-2xl text-ink">
-          WholeHearted Village
-          <span className="font-body text-base font-light lowercase text-ink-muted">directory + exchange</span>
-        </h1>
+        <h1 className="font-heading text-2xl text-ink">WholeHearted Village</h1>
+        <p className="mb-1 font-body text-base font-medium text-ink-muted">Directory + Exchange</p>
         <p className="mb-6 text-sm text-ink-muted">
           {mode === "sign_up"
             ? "Giving Trust a place to live."

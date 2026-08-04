@@ -41,7 +41,7 @@ const createProfileSchema = z.object({
   thread_lenses: z.array(lensSchema).max(2).default([]),
   values: z.array(valueSchema).max(5).default([]),
   location: z.string().nullable().optional().default(null),
-  reach: z.enum(["local", "global"]).default("local"),
+  reach: z.enum(["local", "global", "both"]).default("local"),
 });
 
 // Handles/channels are stored without a leading "@" so display code can add
@@ -94,7 +94,7 @@ profilesRouter.get(
     const members = listProfiles({
       lens: req.query.lens as (typeof ALL_LENSES)[number] | undefined,
       kind: req.query.kind as "offer" | "seek" | undefined,
-      reach: req.query.reach as "local" | "global" | undefined,
+      reach: req.query.reach as "local" | "global" | "both" | undefined,
       search: req.query.search as string | undefined,
     });
     res.json(members);

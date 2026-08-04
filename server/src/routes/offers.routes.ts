@@ -12,7 +12,7 @@ offersRouter.get(
     const offers = listAllOffers({
       lens: req.query.lens as (typeof ALL_LENSES)[number] | undefined,
       kind: req.query.kind as "offer" | "seek" | undefined,
-      reach: req.query.reach as "local" | "global" | undefined,
+      reach: req.query.reach as "local" | "global" | "both" | undefined,
       search: req.query.search as string | undefined,
     });
     res.json(offers);

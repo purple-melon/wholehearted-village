@@ -61,9 +61,50 @@ export function runMigrations(): void {
     db.exec("ALTER TABLE profiles RENAME COLUMN bio TO intention");
   }
 
+  // One-off rebuild: the `reach` CHECK constraint only allowed 'local' or
+  // 'global' — 'both' was added so a member can be local for some offers
+  // and global for others. SQLite can't ALTER a CHECK constraint in
+  // place, and `profiles` is referenced by nearly every other table
+  // (offers, connections, transactions, comments, agreements), so a
+  // naive rename+recreate would repoint those foreign keys at the
+  // dropped old table. `legacy_alter_table` keeps the rename from
+  // touching other tables' schema text (they keep saying `profiles`,
+  // which resolves to whichever table currently has that name), and
+  // `foreign_keys=OFF` avoids SQLite refusing the rename/drop mid-
+  // rebuild — this is SQLite's documented pattern for schema changes on
+  // a table with incoming foreign keys. Verified against a copy of the
+  // real dev DB before landing this. Only ever touches a pre-'both' dev table.
+  const profilesTableDef = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'profiles'")
+    .get() as { sql: string } | undefined;
+  const reachAllowsBoth = profilesTableDef?.sql.includes("'both'") ?? true;
+  if (profilesTableDef && !reachAllowsBoth) {
+    db.pragma("foreign_keys = OFF");
+    db.pragma("legacy_alter_table = ON");
+    db.exec("ALTER TABLE profiles RENAME TO profiles_old");
+  }
+
   const schemaPath = path.join(currentDir, "schema.sql");
   const schemaSql = fs.readFileSync(schemaPath, "utf-8");
   db.exec(schemaSql);
+
+  if (profilesTableDef && !reachAllowsBoth) {
+    db.exec(`
+      INSERT INTO profiles (id, name, avatar_url, avatar_preset, intention, primary_lens, thread_lenses, core_values, location, reach, website_url, instagram_handle, youtube_channel, whatsapp_phone, hours_balance, membership_contribution, wallet_address, wallet_private_key, created_at)
+      SELECT id, name, avatar_url, avatar_preset, intention, primary_lens, thread_lenses, core_values, location, reach, website_url, instagram_handle, youtube_channel, whatsapp_phone, hours_balance, membership_contribution, wallet_address, wallet_private_key, created_at
+      FROM profiles_old
+    `);
+    db.exec("DROP TABLE profiles_old");
+    db.pragma("legacy_alter_table = OFF");
+    db.pragma("foreign_keys = ON");
+
+    const violations = db.pragma("foreign_key_check");
+    if (Array.isArray(violations) && violations.length > 0) {
+      throw new Error(
+        `reach migration left dangling foreign keys: ${JSON.stringify(violations)}`,
+      );
+    }
+  }
 
   // [PHASE 2] Added after the initial schema — see schema.sql for what these are.
   ensureColumn("profiles", "wallet_address", "wallet_address TEXT");

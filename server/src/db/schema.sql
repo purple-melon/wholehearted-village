@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS profiles (
   -- colliding with the SQL keyword.
   core_values TEXT NOT NULL DEFAULT '[]',
   location TEXT,
-  reach TEXT NOT NULL DEFAULT 'local' CHECK (reach IN ('local', 'global')),
+  -- 'both' means open to either — a member can be local for some offers and global for others.
+  reach TEXT NOT NULL DEFAULT 'local' CHECK (reach IN ('local', 'global', 'both')),
   -- Optional links a member can add to their profile. All nullable —
   -- nothing here is required to join or use the Village.
   website_url TEXT,

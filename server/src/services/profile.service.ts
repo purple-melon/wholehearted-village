@@ -226,7 +226,9 @@ export function listProfiles(filters: DirectoryFilters): DirectoryMember[] {
   }
 
   if (filters.reach) {
-    conditions.push("reach = @reach");
+    // A member whose reach is "both" is local for some offers and global for
+    // others, so they should show up under either filter, not just an exact match.
+    conditions.push("(reach = @reach OR reach = 'both')");
     params.reach = filters.reach;
   }
 

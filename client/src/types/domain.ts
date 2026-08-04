@@ -9,7 +9,8 @@
 
 export type Lens = "People" | "Planet" | "Prosperity" | "Purpose";
 
-export type Reach = "local" | "global";
+/** "both" means open to either — a member can offer some things in person and others remotely. */
+export type Reach = "local" | "global" | "both";
 
 export type OfferKind = "offer" | "seek";
 

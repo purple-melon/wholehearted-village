@@ -61,7 +61,9 @@ export function listAllOffers(filters: OffersBoardFilters): OfferWithProfile[] {
   }
 
   if (filters.reach) {
-    conditions.push("p.reach = @reach");
+    // A member whose reach is "both" is local for some offers and global for
+    // others, so they should show up under either filter, not just an exact match.
+    conditions.push("(p.reach = @reach OR p.reach = 'both')");
     params.reach = filters.reach;
   }
 

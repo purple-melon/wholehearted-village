@@ -47,7 +47,8 @@ export const ALL_VALUES: readonly Value[] = [
 ];
 
 /** Whether a member is browsing/offering locally or open to global connections. */
-export type Reach = "local" | "global";
+/** "both" means open to either — a member can offer some things in person and others remotely. */
+export type Reach = "local" | "global" | "both";
 
 /** An offer is either something a member gives ("offer") or something they need ("seek"). */
 export type OfferKind = "offer" | "seek";
